@@ -1,0 +1,2339 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Hệ thống Quản lý OKR/KPI - Xã Na Mèo 2026</title>
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Font Awesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Chart.js CDN -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        primary: {
+                            50: '#fff1f2',
+                            100: '#ffe4e6',
+                            200: '#fecdd3',
+                            500: '#f43f5e',
+                            600: '#e11d48',
+                            700: '#be123c',
+                            800: '#9f1239',
+                        },
+                        secondary: {
+                            50: '#fff1f2',
+                            500: '#d69e2e',
+                            600: '#b7791f',
+                        },
+                        darkblue: {
+                            900: '#0f172a',
+                            800: '#1e293b',
+                            700: '#334155'
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap');
+        body {
+            font-family: 'Inter', sans-serif;
+        }
+        .bg-pattern {
+            background-color: #f8fafc;
+            background-image: radial-gradient(#e2e8f0 1px, transparent 1px);
+            background-size: 20px 20px;
+        }
+    </style>
+</head>
+<body class="bg-pattern text-slate-800 min-h-screen flex flex-col">
+
+    <!-- Notification Container -->
+    <div id="toast-container" class="fixed top-5 right-5 z-50 flex flex-col gap-2 pointer-events-none"></div>
+
+    <!-- Header Section -->
+    <header class="bg-gradient-to-r from-primary-800 via-primary-700 to-red-900 text-white shadow-xl border-b-4 border-yellow-500">
+        <div class="max-w-7xl mx-auto px-4 py-4 sm:px-6 lg:px-8">
+            <div class="flex flex-col md:flex-row justify-between items-center gap-4">
+                <div class="flex items-center gap-4">
+                    <div class="bg-yellow-500 p-2.5 rounded-full shadow-lg border border-yellow-300">
+                        <svg class="w-10 h-10 text-primary-800" fill="currentColor" viewBox="0 0 20 20">
+                            <path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zM9.555 7.168A1 1 0 008 8v4a1 1 0 001.555.832l3-2a1 1 0 000-1.664l-3-2z" clip-rule="evenodd" />
+                        </svg>
+                    </div>
+                    <div class="text-center md:text-left">
+                        <p class="text-xs font-bold tracking-widest text-yellow-300 uppercase">MÔ HÌNH CHÍNH QUYỀN ĐỊA PHƯƠNG 02 CẤP (TỈNH - XÃ)</p>
+                        <h1 class="text-xl md:text-2xl font-black uppercase tracking-tight">Hệ thống Số hóa và Quản lý OKR/KPI Xã Na Mèo</h1>
+                        <p class="text-xs text-rose-100 mt-0.5"><i class="fa-solid fa-location-dot mr-1"></i>Bản Xộp Huối, xã Na Mèo, tỉnh Thanh Hóa (Đồng bộ lộ trình 2026)</p>
+                    </div>
+                </div>
+                <div class="flex flex-col items-end bg-black/20 px-4 py-2 rounded-lg border border-white/10">
+                    <span class="text-xs text-yellow-300 font-bold"><i class="fa-regular fa-calendar-days mr-1.5"></i>Năm công tác: 2026</span>
+                    <span id="live-time" class="text-sm font-semibold text-white/95 mt-0.5">Thứ hai, 07 tháng 6, 2026 - 11:00 AM</span>
+                    <span class="text-[10px] bg-green-600 px-2 py-0.5 rounded-full text-white mt-1 animate-pulse">
+                        <i class="fa-solid fa-circle-check mr-1"></i>Chính quyền 2 cấp thông suốt
+                    </span>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- Navigation / Subheader Tabs -->
+    <nav class="bg-darkblue-800 text-white sticky top-0 z-40 shadow-md">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex flex-wrap -mb-px">
+                <button onclick="switchTab('overview')" id="tab-overview" class="tab-btn active px-4 py-3.5 text-sm font-semibold border-b-2 border-yellow-500 text-yellow-400 flex items-center gap-2 hover:bg-slate-800 transition">
+                    <i class="fa-solid fa-chart-pie"></i> Tổng quan & Chỉ đạo 2026
+                </button>
+                <button onclick="switchTab('staff')" id="tab-staff" class="tab-btn px-4 py-3.5 text-sm font-semibold border-b-2 border-transparent text-slate-300 flex items-center gap-2 hover:bg-slate-800 hover:text-white transition">
+                    <i class="fa-solid fa-users-gear"></i> Quản lý & Tra cứu Nhân sự
+                </button>
+                <button onclick="switchTab('library')" id="tab-library" class="tab-btn px-4 py-3.5 text-sm font-semibold border-b-2 border-transparent text-slate-300 flex items-center gap-2 hover:bg-slate-800 hover:text-white transition">
+                    <i class="fa-solid fa-book-bookmark"></i> Chỉ số Chức danh (KPIs)
+                </button>
+                <button onclick="switchTab('evaluate')" id="tab-evaluate" class="tab-btn px-4 py-3.5 text-sm font-semibold border-b-2 border-transparent text-slate-300 flex items-center gap-2 hover:bg-slate-800 hover:text-white transition">
+                    <i class="fa-solid fa-square-poll-horizontal"></i> Tự Đánh giá Định kỳ
+                </button>
+                <button onclick="switchTab('tracker')" id="tab-tracker" class="tab-btn px-4 py-3.5 text-sm font-semibold border-b-2 border-transparent text-slate-300 flex items-center gap-2 hover:bg-slate-800 hover:text-white transition">
+                    <i class="fa-solid fa-list-check"></i> Giám sát Tiến độ OKRs Xã 2026
+                </button>
+                <button onclick="switchTab('legal')" id="tab-legal" class="tab-btn px-4 py-3.5 text-sm font-semibold border-b-2 border-transparent text-slate-300 flex items-center gap-2 hover:bg-slate-800 hover:text-white transition">
+                    <i class="fa-solid fa-scale-balanced"></i> Tra cứu văn bản nguồn 2026
+                </button>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Main Content Area -->
+    <main class="flex-grow max-w-7xl w-full mx-auto px-4 py-6 sm:px-6 lg:px-8">
+
+        <!-- ================= TAB: OVERVIEW ================= -->
+        <section id="content-overview" class="tab-content block space-y-6">
+            <div class="bg-blue-50 border-l-4 border-blue-600 p-4 rounded-r-lg shadow-sm flex items-start gap-3">
+                <div class="bg-blue-100 p-2 rounded-full text-blue-700">
+                    <i class="fa-solid fa-circle-info text-lg"></i>
+                </div>
+                <div>
+                    <h3 class="font-bold text-blue-900 text-sm md:text-base">Mô hình Chính quyền 2 cấp - Định hướng tăng trưởng hai con số (Nghị quyết số 19-CTr/ĐU)</h3>
+                    <p class="text-xs md:text-sm text-blue-700 mt-1">
+                        Xã Na Mèo bám sát chỉ đạo trực tiếp của Tỉnh ủy và UBND Tỉnh Thanh Hóa. Phấn đấu đạt mức tăng trưởng kinh tế xã <strong>&ge; 6% trở lên hằng năm (Định hướng hai con số của Tỉnh)</strong>, giải quyết dứt điểm điểm nghẽn hạ tầng số, an ninh quốc phòng vùng biên.
+                    </p>
+                </div>
+            </div>
+
+            <div class="bg-emerald-50 border-l-4 border-emerald-600 p-4 rounded-r-lg shadow-sm flex items-start gap-3">
+                <div class="bg-emerald-100 p-2 rounded-full text-emerald-700">
+                    <i class="fa-solid fa-seedling text-lg"></i>
+                </div>
+                <div>
+                    <h3 class="font-bold text-emerald-900 text-sm md:text-base">CSDL Đất đai 515, Phát triển Đảng viên KH 18 & Chỉ tiêu Lâm nghiệp QĐ 695</h3>
+                    <p class="text-xs md:text-sm text-emerald-700 mt-1">
+                        Trọng tâm 2026: Đẩy mạnh <strong>làm sạch CSDL Đất đai quốc gia trước ngày 30/6/2026</strong>. Chấp hành nghiêm chỉ tiêu phát triển Đảng viên mới hằng năm đạt <strong>3 - 4%</strong> (KH 18-KH/ĐU) và phục tráng Luồng đạt 150 ha báo cáo trực tiếp Sở ngành cấp Tỉnh Thanh Hóa.
+                    </p>
+                </div>
+            </div>
+
+            <!-- Stats Cards Grid -->
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+                <div class="bg-white p-5 rounded-xl shadow-sm border border-slate-200 hover:shadow-md transition">
+                    <div class="flex justify-between items-start">
+                        <div>
+                            <p class="text-xs text-slate-500 font-bold uppercase tracking-wider">Tổng số cán bộ, công chức</p>
+                            <h3 class="text-3xl font-black text-slate-900 mt-1">43</h3>
+                            <p class="text-xs text-slate-500 mt-1">Cơ cấu tinh gọn 2 cấp (Tỉnh - Xã)</p>
+                        </div>
+                        <div class="bg-rose-50 text-rose-600 p-3 rounded-lg"><i class="fa-solid fa-users text-xl"></i></div>
+                    </div>
+                </div>
+                <div class="bg-white p-5 rounded-xl shadow-sm border border-slate-200 hover:shadow-md transition">
+                    <div class="flex justify-between items-start">
+                        <div>
+                            <p class="text-xs text-slate-500 font-bold uppercase tracking-wider">Chỉ tiêu OKRs 2026</p>
+                            <h3 id="stat-total-okr" class="text-3xl font-black text-slate-900 mt-1">9</h3>
+                            <p class="text-xs text-slate-500 mt-1">Tích hợp Kế hoạch 18-KH/ĐU</p>
+                        </div>
+                        <div class="bg-yellow-50 text-yellow-600 p-3 rounded-lg"><i class="fa-solid fa-bullseye text-xl"></i></div>
+                    </div>
+                </div>
+                <div class="bg-white p-5 rounded-xl shadow-sm border border-slate-200 hover:shadow-md transition">
+                    <div class="flex justify-between items-start">
+                        <div>
+                            <p class="text-xs text-slate-500 font-bold uppercase tracking-wider">Tiến độ OKRs hằng năm</p>
+                            <h3 id="stat-avg-progress" class="text-3xl font-black text-emerald-600 mt-1">72.4%</h3>
+                            <div class="w-full bg-slate-100 rounded-full h-1.5 mt-2">
+                                <div id="stat-progress-bar" class="bg-emerald-500 h-1.5 rounded-full" style="width: 72.4%"></div>
+                            </div>
+                        </div>
+                        <div class="bg-emerald-50 text-emerald-600 p-3 rounded-lg"><i class="fa-solid fa-chart-line text-xl"></i></div>
+                    </div>
+                </div>
+                <div class="bg-white p-5 rounded-xl shadow-sm border border-slate-200 hover:shadow-md transition">
+                    <div class="flex justify-between items-start">
+                        <div>
+                            <p class="text-xs text-slate-500 font-bold uppercase tracking-wider">Kỳ đánh giá hiện tại</p>
+                            <h3 class="text-2xl font-black text-indigo-600 mt-1">Quý II / 2026</h3>
+                            <p class="text-xs text-slate-500 mt-2">Liên thông trực tiếp nộp Tỉnh ủy</p>
+                        </div>
+                        <div class="bg-indigo-50 text-indigo-600 p-3 rounded-lg"><i class="fa-solid fa-clock text-xl"></i></div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Two-Column Layout for Charts & Quick Access -->
+            <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+                <!-- Chart Section -->
+                <div class="bg-white p-6 rounded-xl shadow-sm border border-slate-200 lg:col-span-2 flex flex-col justify-between">
+                    <div>
+                        <div class="flex justify-between items-center mb-4">
+                            <h2 class="text-base font-bold text-slate-800 flex items-center gap-2">
+                                <span class="w-2.5 h-4 bg-primary-600 rounded-sm inline-block"></span>
+                                Biểu đồ Giám sát các Chiến dịch OKR Trọng điểm xã Na Mèo 2026
+                            </h2>
+                            <span class="text-xs bg-slate-100 text-slate-600 px-2 py-1 rounded">Dữ liệu tổng hợp năm 2026</span>
+                        </div>
+                        <div class="h-64 relative">
+                            <canvas id="progressChart"></canvas>
+                        </div>
+                    </div>
+                    <div class="border-t border-slate-100 pt-4 mt-4 grid grid-cols-2 sm:grid-cols-4 gap-2 text-center text-xs">
+                        <div>
+                            <span class="text-slate-400 block">Làm sạch CSDL Đất đai</span>
+                            <span class="font-bold text-slate-800">89.69% (Giai đoạn I)</span>
+                        </div>
+                        <div>
+                            <span class="text-slate-400 block">Phát triển Đảng viên (KH 18)</span>
+                            <span class="font-bold text-slate-800">50% (Đạt tốt)</span>
+                        </div>
+                        <div>
+                            <span class="text-slate-400 block">Sơ kết Chính quyền 2 Cấp</span>
+                            <span class="font-bold text-slate-800">100% (Đã nộp Tỉnh)</span>
+                        </div>
+                        <div>
+                            <span class="text-slate-400 block">Chỉ tiêu Lâm nghiệp Luồng</span>
+                            <span class="font-bold text-slate-800">65% (Kế sách năm)</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Right Sidebar: Quick Access & Local info -->
+                <div class="space-y-6">
+                    <!-- Quick Actions -->
+                    <div class="bg-white p-6 rounded-xl shadow-sm border border-slate-200">
+                        <h2 class="text-base font-bold text-slate-800 mb-4 flex items-center gap-2">
+                            <span class="w-2.5 h-4 bg-yellow-500 rounded-sm inline-block"></span>
+                            Thao tác nhanh hằng Quý
+                        </h2>
+                        <div class="space-y-3">
+                            <button onclick="switchTab('evaluate')" class="w-full py-2.5 px-4 bg-primary-600 hover:bg-primary-700 text-white rounded-lg text-sm font-semibold shadow-sm transition flex items-center justify-between">
+                                <span>Tự đánh giá & Chấm điểm Quý II</span>
+                                <i class="fa-solid fa-chevron-right text-xs"></i>
+                            </button>
+                            <button onclick="switchTab('tracker')" class="w-full py-2.5 px-4 bg-slate-800 hover:bg-slate-900 text-white rounded-lg text-sm font-semibold shadow-sm transition flex items-center justify-between">
+                                <span>Giám sát Chỉ tiêu OKR năm 2026</span>
+                                <i class="fa-solid fa-chevron-right text-xs"></i>
+                            </button>
+                            <button onclick="switchTab('staff')" class="w-full py-2.5 px-4 bg-amber-50 hover:bg-amber-100 text-amber-800 border border-amber-200 rounded-lg text-sm font-semibold transition flex items-center justify-between">
+                                <span>Tra cứu 43 cán bộ, nhân viên xã</span>
+                                <i class="fa-solid fa-chevron-right text-xs text-amber-600"></i>
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Highlight of Na Meo Characteristics -->
+                    <div class="bg-gradient-to-br from-slate-900 to-slate-800 text-white p-6 rounded-xl shadow-md relative overflow-hidden">
+                        <div class="absolute -right-10 -bottom-10 opacity-10 text-white">
+                            <i class="fa-solid fa-mountain text-9xl"></i>
+                        </div>
+                        <h3 class="text-sm font-bold text-yellow-300 uppercase tracking-wider">Trách nhiệm Cán bộ đầu năm đến cuối năm</h3>
+                        <p class="text-xs text-slate-300 mt-2 leading-relaxed">
+                            Bản rà soát nhiệm vụ hằng năm và cả năm 2026 của xã biên giới Na Mèo yêu cầu:
+                        </p>
+                        <ul class="text-xs text-slate-200 space-y-1.5 mt-3 list-inside list-disc">
+                            <li>Xây dựng quy hoạch cán bộ nhiệm kỳ (KH 32-KH/ĐU, trước 23/3/2026).</li>
+                            <li>Sơ kết chính quyền địa phương 2 cấp (KH 49-KH/TU, trước 26/5/2026).</li>
+                            <li>Đo đạc, cấp GCN đất nông nghiệp 26 xã (bàn giao trước 30/5/2026).</li>
+                            <li>Nhập dự toán kinh phí KHCN, CĐS (Sở Tài chính, trước 20/4/2026).</li>
+                            <li><strong>Phát triển đảng viên mới nhiệm kỳ 2025-2030 (KH 18-KH/ĐU, rà soát hằng quý).</strong></li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ================= TAB: STAFF MANAGEMENT ================= -->
+        <section id="content-staff" class="tab-content hidden space-y-6">
+            <div class="bg-white p-6 rounded-xl shadow-sm border border-slate-200">
+                <div class="flex flex-col md:flex-row justify-between items-start md:items-center gap-4 mb-6">
+                    <div>
+                        <h2 class="text-lg font-black text-slate-900 uppercase">Danh sách Hệ thống chính trị xã Na Mèo (43 đồng chí)</h2>
+                        <p class="text-xs text-slate-500 mt-1">Lưu trữ thông tin cán bộ chuyên trách, công chức chuyên môn và cán bộ sự nghiệp liên thông cấp Tỉnh</p>
+                    </div>
+                    <div class="flex gap-2">
+                        <input type="text" id="staff-search-input" oninput="searchStaff()" placeholder="Tìm kiếm tên cán bộ, chức vụ..." class="px-4 py-2 text-xs rounded border border-slate-300 focus:outline-none focus:ring-1 focus:ring-primary-500">
+                        <select id="staff-filter-block" onchange="searchStaff()" class="px-3 py-2 text-xs rounded border border-slate-300 bg-white focus:outline-none">
+                            <option value="all">Tất cả các khối</option>
+                            <option value="dang_doanthe">Khối Đảng & MTTQ, Đoàn thể</option>
+                            <option value="ubnd_chuyenmon">Khối UBND & Chuyên môn</option>
+                        </select>
+                    </div>
+                </div>
+
+                <!-- Staff Table -->
+                <div class="overflow-x-auto">
+                    <table class="w-full text-left border-collapse">
+                        <thead>
+                            <tr class="bg-slate-100 text-slate-700 text-xs font-bold uppercase tracking-wider border-b border-slate-200">
+                                <th class="p-3">TT</th>
+                                <th class="p-3">Họ và tên</th>
+                                <th class="p-3">Chức danh / Vị trí</th>
+                                <th class="p-3">Cơ quan / Khối</th>
+                                <th class="p-3 text-center">Xếp loại Quý I</th>
+                                <th class="p-3 text-center">Hành động</th>
+                            </tr>
+                        </thead>
+                        <tbody id="staff-table-body" class="divide-y divide-slate-100 text-xs md:text-sm">
+                            <!-- Dynamic Content loaded from JS -->
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </section>
+
+        <!-- ================= TAB: OKR/KPI LIBRARY ================= -->
+        <section id="content-library" class="tab-content hidden space-y-6">
+            <div class="bg-white p-6 rounded-xl shadow-sm border border-slate-200">
+                <div class="flex flex-col md:flex-row justify-between items-start md:items-center gap-4 mb-6">
+                    <div>
+                        <h2 class="text-lg font-black text-slate-900 uppercase">Thư viện OKR & Chỉ số KPI mẫu cho các chức danh</h2>
+                        <p class="text-xs text-slate-500 mt-1">Đầy đủ các chức danh thuộc Đảng ủy - HĐND - UBND - Ủy ban MTTQ và 4 tổ chức đoàn thể xã Na Mèo làm việc trực tiếp với cấp Tỉnh</p>
+                    </div>
+                    <div class="flex flex-wrap gap-1.5">
+                        <button onclick="filterLibrary('all', this)" class="lib-tab-btn active px-3 py-1.5 bg-primary-600 text-white text-xs font-bold rounded-lg shadow-sm transition">Tất cả</button>
+                        <button onclick="filterLibrary('cds', this)" class="lib-tab-btn px-3 py-1.5 bg-slate-100 text-slate-600 hover:bg-slate-200 text-xs font-bold rounded-lg transition">Chuyên viên CĐS</button>
+                        <button onclick="filterLibrary('coyeu', this)" class="lib-tab-btn px-3 py-1.5 bg-slate-100 text-slate-600 hover:bg-slate-200 text-xs font-bold rounded-lg transition">Cơ yếu / VPĐU</button>
+                        <button onclick="filterLibrary('ketoan', this)" class="lib-tab-btn px-3 py-1.5 bg-slate-100 text-slate-600 hover:bg-slate-200 text-xs font-bold rounded-lg transition">Kế toán</button>
+                        <button onclick="filterLibrary('lanhdao', this)" class="lib-tab-btn px-3.5 py-1.5 bg-slate-100 text-slate-600 hover:bg-slate-200 text-xs font-bold rounded-lg transition">Chủ tịch UBND</button>
+                        <button onclick="filterLibrary('diachinh', this)" class="lib-tab-btn px-3.5 py-1.5 bg-slate-100 text-slate-600 hover:bg-slate-200 text-xs font-bold rounded-lg transition">Địa chính - Đất đai</button>
+                        <button onclick="filterLibrary('doanthanhnien', this)" class="lib-tab-btn px-3.5 py-1.5 bg-slate-100 text-slate-600 hover:bg-slate-200 text-xs font-bold rounded-lg transition">Đoàn TN (Đoàn xã)</button>
+                        <button onclick="filterLibrary('phunu', this)" class="lib-tab-btn px-3.5 py-1.5 bg-slate-100 text-slate-600 hover:bg-slate-200 text-xs font-bold rounded-lg transition">Hội Phụ nữ</button>
+                        <button onclick="filterLibrary('nongdan', this)" class="lib-tab-btn px-3.5 py-1.5 bg-slate-100 text-slate-600 hover:bg-slate-200 text-xs font-bold rounded-lg transition">Hội Nông dân</button>
+                        <button onclick="filterLibrary('cuuchienbinh', this)" class="lib-tab-btn px-3.5 py-1.5 bg-slate-100 text-slate-600 hover:bg-slate-200 text-xs font-bold rounded-lg transition">Hội CCB</button>
+                        <button onclick="filterLibrary('pbt', this)" class="lib-tab-btn px-3.5 py-1.5 bg-slate-100 text-slate-600 hover:bg-slate-200 text-xs font-bold rounded-lg transition">PBT Thường trực</button>
+                        <button onclick="filterLibrary('ubkt', this)" class="lib-tab-btn px-3.5 py-1.5 bg-slate-100 text-slate-600 hover:bg-slate-200 text-xs font-bold rounded-lg transition">Phó CN UBKT</button>
+                        <button onclick="filterLibrary('mttq', this)" class="lib-tab-btn px-3.5 py-1.5 bg-slate-100 text-slate-600 hover:bg-slate-200 text-xs font-bold rounded-lg transition">Chủ tịch MTTQ</button>
+                        <button onclick="filterLibrary('quan_su', this)" class="lib-tab-btn px-3.5 py-1.5 bg-slate-100 text-slate-600 hover:bg-slate-200 text-xs font-bold rounded-lg transition">Chỉ huy trưởng Quân sự</button>
+                        <button onclick="filterLibrary('xaydungdang', this)" class="lib-tab-btn px-3.5 py-1.5 bg-slate-100 text-slate-600 hover:bg-slate-200 text-xs font-bold rounded-lg transition">Phó Trưởng Ban XDD</button>
+                        <button onclick="filterLibrary('tuphap', this)" class="lib-tab-btn px-3.5 py-1.5 bg-slate-100 text-slate-600 hover:bg-slate-200 text-xs font-bold rounded-lg transition">Tư pháp - Hộ tịch</button>
+                        <button onclick="filterLibrary('phovanhoa', this)" class="lib-tab-btn px-3.5 py-1.5 bg-slate-100 text-slate-600 hover:bg-slate-200 text-xs font-bold rounded-lg transition">Phó Ban Văn hóa - xã hội</button>
+                    </div>
+                </div>
+
+                <!-- AI Generation Section inside Library -->
+                <div class="bg-gradient-to-r from-violet-50 to-fuchsia-50 border border-violet-100 p-5 rounded-xl shadow-sm mb-6 flex flex-col md:flex-row justify-between items-start md:items-center gap-4">
+                    <div class="space-y-1">
+                        <h3 class="text-sm font-black text-violet-950 uppercase flex items-center gap-1.5">
+                            <i class="fa-solid fa-wand-magic-sparkles text-violet-600"></i>
+                            ✨ AI Thiết kế OKR/KPI đặc thù Na Mèo (Trực thuộc Tỉnh)
+                        </h3>
+                        <p class="text-xs text-violet-800">Tự động biên soạn chỉ số OKR định lượng chuyên biệt cho miền núi biên giới không qua cấp huyện.</p>
+                    </div>
+                    <div class="flex gap-2 w-full md:w-auto flex-wrap">
+                        <select id="ai-role-select" class="px-3 py-1.5 text-xs rounded border border-violet-200 bg-white text-violet-950 font-semibold focus:outline-none focus:ring-1 focus:ring-violet-500">
+                            <option value="Chủ tịch UBND xã">Chủ tịch UBND xã</option>
+                            <option value="Chuyên viên Chuyển đổi số">Chuyên viên Chuyển đổi số</option>
+                            <option value="Cán bộ Địa chính - Tài nguyên - Đất đai">Cán bộ Địa chính - Tài nguyên</option>
+                            <option value="Bí thư Đoàn xã Na Mèo">Bí thư Đoàn xã Na Mèo</option>
+                            <option value="Chủ tịch Hội Nông dân xã">Chủ tịch Hội Nông dân xã</option>
+                            <option value="Nhân viên Cơ yếu / VPĐU">Nhân viên Cơ yếu / VPĐU</option>
+                            <option value="Phó Bí thư Thường trực Đảng ủy">Phó Bí thư Thường trực Đảng ủy</option>
+                            <option value="Phó Chủ nhiệm Ủy ban Kiểm tra">Phó Chủ nhiệm Ủy ban Kiểm tra</option>
+                            <option value="Chủ tịch Ủy ban MTTQ xã">Chủ tịch Ủy ban MTTQ xã</option>
+                            <option value="Chỉ huy trưởng Quân sự xã">Chỉ huy trưởng Quân sự xã</option>
+                            <option value="Phó Trưởng Ban Xây dựng Đảng">Phó Trưởng Ban Xây dựng Đảng</option>
+                            <option value="Phó Ban Văn hóa - xã hội xã">Phó Ban Văn hóa - xã hội xã</option>
+                        </select>
+                        <select id="ai-focus-select" class="px-3 py-1.5 text-xs rounded border border-violet-200 bg-white text-violet-950 font-semibold focus:outline-none focus:ring-1 focus:ring-violet-500">
+                            <option value="Sơ kết chính quyền địa phương 2 cấp và khắc phục đùn đẩy">Sơ kết chính quyền 2 cấp</option>
+                            <option value="Chỉ tiêu kế hoạch phát triển sản xuất nông nghiệp & môi trường QĐ 695">Chỉ tiêu nông nghiệp QĐ 695</option>
+                            <option value="Chiến dịch làm giàu, làm sạch cơ sở dữ liệu quốc gia về đất đai bám sát Kế hoạch 101 và Đề án 515">Làm sạch CSDL đất đai 515</option>
+                            <option value="Thực hiện Nghị quyết 21-NQ/TW và Kế hoạch 18-KH/ĐU về công tác tạo nguồn, phát triển Đảng viên mới nhiệm kỳ 2025-2030">Phát triển Đảng viên KH 18</option>
+                            <option value="Thực hiện Nghị quyết 57-NQ/TW về đột phá phát triển KHCN, ĐMST và phong trào Bình dân học vụ số">Nghị quyết 57 & Học vụ số</option>
+                            <option value="Quy hoạch xây dựng Ban Chấp hành, Ban Thường vụ theo Quy định 03 và KH 32">Quy hoạch cán bộ QĐ 03</option>
+                            <option value="Tuần tra bảo vệ mốc giới biên cương tổ quốc">Bảo vệ mốc giới biên cương</option>
+                        </select>
+                        <button onclick="generateOkrWithAI()" class="px-4 py-1.5 bg-violet-600 hover:bg-violet-700 text-white text-xs font-bold rounded-lg transition flex items-center gap-1 shrink-0 shadow-sm">
+                            <span>✨ Tạo OKR</span>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Library Grid Items -->
+                <div id="library-container" class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                    
+                    <!-- Role: Digital Transformation -->
+                    <div class="lib-card bg-white border border-slate-200 rounded-xl shadow-sm p-6 hover:shadow-md transition space-y-4" data-role="cds">
+                        <div class="flex items-center gap-3 border-b border-slate-100 pb-3">
+                            <div class="bg-blue-50 text-blue-600 p-2.5 rounded-lg"><i class="fa-solid fa-laptop-code text-xl"></i></div>
+                            <div>
+                                <h3 class="font-black text-slate-900 text-base">Chuyên viên Chuyển đổi số (CĐS)</h3>
+                                <p class="text-xs text-slate-500">Mã VTVL: VPĐU-CĐS | Địa điểm: Bản Xộp Huối</p>
+                            </div>
+                        </div>
+                        <div>
+                            <h4 class="text-xs font-bold text-slate-400 uppercase tracking-wider mb-2">Mục tiêu chung (Objectives)</h4>
+                            <p class="text-xs text-slate-700 leading-relaxed bg-slate-50 p-2 rounded border-l-2 border-blue-500">
+                                Tham mưu lãnh đạo Đảng ủy - UBND xã thực hiện nghiêm túc Nghị quyết 57-NQ/TW & Kế hoạch 266-KH/TU; vận hành eOffice, chuẩn hóa dữ liệu Đảng viên, thúc đẩy phong trào "Bình dân học vụ số" (KH 47) và "Công dân số" (KH 178).
+                            </p>
+                        </div>
+                        <div>
+                            <h4 class="text-xs font-bold text-slate-400 uppercase tracking-wider mb-2">Chỉ số Hiệu suất trọng điểm (KPIs)</h4>
+                            <div class="space-y-2">
+                                <div class="flex justify-between items-start text-xs border-b border-slate-50 pb-1.5">
+                                    <span class="text-slate-700 font-medium">1. Tỷ lệ xử lý văn bản, ký số, giải quyết thủ tục trực tuyến liên thông cấp Tỉnh không quá hạn</span>
+                                    <span class="font-bold text-blue-600 shrink-0">100% dứt điểm</span>
+                                </div>
+                                <div class="flex justify-between items-start text-xs border-b border-slate-50 pb-1.5">
+                                    <span class="text-slate-700 font-medium">2. Xây dựng và hoàn thành mô hình điểm "Thôn thông minh" tại bản Na Mèo bám sát KH 36</span>
+                                    <span class="font-bold text-blue-600 shrink-0">Trước 11/2027</span>
+                                </div>
+                                <div class="flex justify-between items-start text-xs border-b border-slate-50 pb-1.5">
+                                    <span class="text-slate-700 font-medium">3. Triển khai Phong trào "Bình dân học vụ số" và Xác nhận kỹ năng số trên VNeID cho dân cư</span>
+                                    <span class="font-bold text-blue-600 shrink-0">100% đạt chuẩn</span>
+                                </div>
+                                <div class="flex justify-between items-start text-xs pb-1.5">
+                                    <span class="text-slate-700 font-medium">4. Bảo đảm an toàn an ninh mạng hệ thống thông tin, không xảy ra sự cố lộ lọt (KH 571)</span>
+                                    <span class="font-bold text-blue-600 shrink-0">100% an toàn</span>
+                                </div>
+                            </div>
+                        </div>
+                        <button onclick="fillFormForRole('cds')" class="w-full py-2 bg-blue-50 text-blue-700 hover:bg-blue-100 text-xs font-bold rounded-lg transition flex items-center justify-center gap-1.5">
+                            <i class="fa-solid fa-copy"></i> Áp dụng chức danh này vào bảng tự đánh giá
+                        </button>
+                    </div>
+
+                    <!-- Role: Cypher Staff -->
+                    <div class="lib-card bg-white border border-slate-200 rounded-xl shadow-sm p-6 hover:shadow-md transition space-y-4" data-role="coyeu">
+                        <div class="flex items-center gap-3 border-b border-slate-100 pb-3">
+                            <div class="bg-teal-50 text-teal-600 p-2.5 rounded-lg"><i class="fa-solid fa-key text-xl"></i></div>
+                            <div>
+                                <h3 class="font-black text-slate-900 text-base">Nhân viên Cơ yếu / Văn phòng cấp ủy</h3>
+                                <p class="text-xs text-slate-500">Mã VTVL: VPĐU-CY | Địa điểm: Bản Xộp Huối</p>
+                            </div>
+                        </div>
+                        <div>
+                            <h4 class="text-xs font-bold text-slate-400 uppercase tracking-wider mb-2">Mục tiêu chung (Objectives)</h4>
+                            <p class="text-xs text-slate-700 leading-relaxed bg-slate-50 p-2 rounded border-l-2 border-teal-500">
+                                Thu nhận, giải mật, xử lý văn bản điện tử và mật mã cơ mật của Đảng bộ xã; quản lý thiết bị eToken (CV 657-CY/VPTU) bàn giao trực tiếp từ Văn phòng Tỉnh ủy bảo đảm bí mật tuyệt đối.
+                            </p>
+                        </div>
+                        <div>
+                            <h4 class="text-xs font-bold text-slate-400 uppercase tracking-wider mb-2">Chỉ số Hiệu suất trọng điểm (KPIs)</h4>
+                            <div class="space-y-2">
+                                <div class="flex justify-between items-start text-xs border-b border-slate-50 pb-1.5">
+                                    <span class="text-slate-700 font-medium">1. Thời gian xử lý, mã hóa/giải mã điện mật phục vụ lãnh đạo Đảng ủy & Tỉnh ủy</span>
+                                    <span class="font-bold text-teal-600 shrink-0">Dưới 15 phút</span>
+                                </div>
+                                <div class="flex justify-between items-start text-xs border-b border-slate-50 pb-1.5">
+                                    <span class="text-slate-700 font-medium">2. Tiếp nhận, bàn giao USB Token và quản lý an toàn trang thiết bị mật mã cơ yếu (CV 657)</span>
+                                    <span class="font-bold text-teal-600 shrink-0">100% an toàn</span>
+                                </div>
+                                <div class="flex justify-between items-start text-xs border-b border-slate-50 pb-1.5">
+                                    <span class="text-slate-700 font-medium">3. Chỉnh lý, lập hồ sơ nộp tài liệu lưu trữ vào lưu trữ hiện hành bám sát HD 06/VPTW</span>
+                                    <span class="font-bold text-teal-600 shrink-0">100% đúng hạn</span>
+                                </div>
+                                <div class="flex justify-between items-start text-xs pb-1.5">
+                                    <span class="text-slate-700 font-medium">4. Đảm bảo chế độ làm việc, thông tin báo cáo liên thông lên Tỉnh ủy (CV 218)</span>
+                                    <span class="font-bold text-teal-600 shrink-0">100% kịp thời</span>
+                                </div>
+                            </div>
+                        </div>
+                        <button onclick="fillFormForRole('coyeu')" class="w-full py-2 bg-teal-50 text-teal-700 hover:bg-teal-100 text-xs font-bold rounded-lg transition flex items-center justify-center gap-1.5">
+                            <i class="fa-solid fa-copy"></i> Áp dụng chức danh này vào bảng tự đánh giá
+                        </button>
+                    </div>
+
+                    <!-- Role: Địa chính Đất đai -->
+                    <div class="lib-card bg-white border border-slate-200 rounded-xl shadow-sm p-6 hover:shadow-md transition space-y-4" data-role="diachinh">
+                        <div class="flex items-center gap-3 border-b border-slate-100 pb-3">
+                            <div class="bg-amber-50 text-amber-600 p-2.5 rounded-lg"><i class="fa-solid fa-map-location-dot text-xl"></i></div>
+                            <div>
+                                <h3 class="font-black text-slate-900 text-base">Cán bộ Địa chính - Tài nguyên - Đất đai</h3>
+                                <p class="text-xs text-slate-500">Mã VTVL: UBND-DC | Địa điểm: UBND xã Na Mèo</p>
+                            </div>
+                        </div>
+                        <div>
+                            <h4 class="text-xs font-bold text-slate-400 uppercase tracking-wider mb-2">Mục tiêu chung (Objectives)</h4>
+                            <p class="text-xs text-slate-700 leading-relaxed bg-slate-50 p-2 rounded border-l-2 border-amber-500">
+                                Quản lý dữ liệu đất đai hằng năm bám sát Đề án 515; đo đạc bản đồ địa chính, cập nhật biến động thửa đất ở "đúng - đủ - sạch - sống" và thiết lập hệ số điều chỉnh giá đất năm 2026.
+                            </p>
+                        </div>
+                        <div>
+                            <h4 class="text-xs font-bold text-slate-400 uppercase tracking-wider mb-2">Chỉ số Hiệu suất trọng điểm (KPIs)</h4>
+                            <div class="space-y-2">
+                                <div class="flex justify-between items-start text-xs border-b border-slate-50 pb-1.5">
+                                    <span class="text-slate-700 font-medium">1. Tỷ lệ hoàn thành làm sạch dữ liệu đất đai Nhóm 1 và Nhóm 2 trên hệ thống VNPT iLIS (KH 101 & KH 70)</span>
+                                    <span class="font-bold text-amber-600 shrink-0">&ge; 89.69% thửa đất</span>
+                                </div>
+                                <div class="flex justify-between items-start text-xs border-b border-slate-50 pb-1.5">
+                                    <span class="text-slate-700 font-medium">2. Rà soát, đề xuất đo đạc lại bản đồ địa chính dồn điền đổi thửa, cấp giấy chứng nhận</span>
+                                    <span class="font-bold text-amber-600 shrink-0">Trước 30/6/2026</span>
+                                </div>
+                                <div class="flex justify-between items-start text-xs border-b border-slate-50 pb-1.5">
+                                    <span class="text-slate-700 font-medium">3. Xây dựng Bảng giá đất và Hệ số điều chỉnh giá đất trình Sở NN&MT thẩm định (CV 4222)</span>
+                                    <span class="font-bold text-amber-600 shrink-0">Hoàn thành đúng hạn</span>
+                                </div>
+                                <div class="flex justify-between items-start text-xs pb-1.5">
+                                    <span class="text-slate-700 font-medium">4. Rà soát, xây dựng CSDL đất đai các dự án đầu tư sử dụng đất trên địa bàn (CV 3950)</span>
+                                    <span class="font-bold text-amber-600 shrink-0">100% không bỏ sót</span>
+                                </div>
+                            </div>
+                        </div>
+                        <button onclick="fillFormForRole('diachinh')" class="w-full py-2 bg-amber-50 text-amber-700 hover:bg-amber-100 text-xs font-bold rounded-lg transition flex items-center justify-center gap-1.5">
+                            <i class="fa-solid fa-copy"></i> Áp dụng chức danh này vào bảng tự đánh giá
+                        </button>
+                    </div>
+
+                    <!-- Role: Accountant -->
+                    <div class="lib-card bg-white border border-slate-200 rounded-xl shadow-sm p-6 hover:shadow-md transition space-y-4" data-role="ketoan">
+                        <div class="flex items-center gap-3 border-b border-slate-100 pb-3">
+                            <div class="bg-indigo-50 text-indigo-600 p-2.5 rounded-lg"><i class="fa-solid fa-calculator text-xl"></i></div>
+                            <div>
+                                <h3 class="font-black text-slate-900 text-base">Kế toán Văn phòng Đảng ủy</h3>
+                                <p class="text-xs text-slate-500">Mã VTVL: VPĐU-KT | Địa điểm: Bản Xộp Huối</p>
+                            </div>
+                        </div>
+                        <div>
+                            <h4 class="text-xs font-bold text-slate-400 uppercase tracking-wider mb-2">Mục tiêu chung (Objectives)</h4>
+                            <p class="text-xs text-slate-700 leading-relaxed bg-slate-50 p-2 rounded border-l-2 border-indigo-500">
+                                Quản lý tài chính, lập báo cáo dự toán, quyết toán ngân sách hoạt động của Đảng ủy xã; thực hiện kiểm tra kiểm soát chứng từ, quyết toán Đảng phí nộp trực tiếp Văn phòng Tỉnh ủy đúng quy định.
+                            </p>
+                        </div>
+                        <div>
+                            <h4 class="text-xs font-bold text-slate-400 uppercase tracking-wider mb-2">Chỉ số Hiệu suất trọng điểm (KPIs)</h4>
+                            <div class="space-y-2">
+                                <div class="flex justify-between items-start text-xs border-b border-slate-50 pb-1.5">
+                                    <span class="text-slate-700 font-medium">1. Lập báo cáo tài chính quý, báo cáo quyết toán năm nộp Văn phòng Tỉnh ủy đúng hạn</span>
+                                    <span class="font-bold text-indigo-600 shrink-0">100% đúng hạn</span>
+                                </div>
+                                <div class="flex justify-between items-start text-xs border-b border-slate-50 pb-1.5">
+                                    <span class="text-slate-700 font-medium">2. Đôn đốc và thu nộp đảng phí đầy đủ từ các chi bộ nộp trực tiếp về cấp Tỉnh</span>
+                                    <span class="font-bold text-indigo-600 shrink-0">100% đúng hạn</span>
+                                </div>
+                                <div class="flex justify-between items-start text-xs border-b border-slate-50 pb-1.5">
+                                    <span class="text-slate-700 font-medium">3. Hồ sơ chứng từ thanh toán đảm bảo tính hợp lý, hợp lệ và đúng quy định chi</span>
+                                    <span class="font-bold text-indigo-600 shrink-0">100% chuẩn xác</span>
+                                </div>
+                                <div class="flex justify-between items-start text-xs pb-1.5">
+                                    <span class="text-slate-700 font-medium">4. Tiết kiệm chi ngân sách thường xuyên cho cơ quan theo định mức tiết kiệm</span>
+                                    <span class="font-bold text-indigo-600 shrink-0">&ge; 5% ngân sách</span>
+                                </div>
+                            </div>
+                        </div>
+                        <button onclick="fillFormForRole('ketoan')" class="w-full py-2 bg-indigo-50 text-indigo-700 hover:bg-indigo-100 text-xs font-bold rounded-lg transition flex items-center justify-center gap-1.5">
+                            <i class="fa-solid fa-copy"></i> Áp dụng chức danh này vào bảng tự đánh giá
+                        </button>
+                    </div>
+
+                    <!-- Role: Commune Leadership (President) -->
+                    <div class="lib-card bg-white border border-slate-200 rounded-xl shadow-sm p-6 hover:shadow-md transition space-y-4" data-role="lanhdao">
+                        <div class="flex items-center gap-3 border-b border-slate-100 pb-3">
+                            <div class="bg-rose-50 text-rose-600 p-2.5 rounded-lg"><i class="fa-solid fa-gavel text-xl"></i></div>
+                            <div>
+                                <h3 class="font-black text-slate-900 text-base">Chủ tịch UBND Xã Na Mèo</h3>
+                                <p class="text-xs text-slate-500">Chính quyền 2 cấp | UBND xã Na Mèo</p>
+                            </div>
+                        </div>
+                        <div>
+                            <h4 class="text-xs font-bold text-slate-400 uppercase tracking-wider mb-2">Mục tiêu chung (Objectives)</h4>
+                            <p class="text-xs text-slate-700 leading-relaxed bg-slate-50 p-2 rounded border-l-2 border-rose-500">
+                                Lãnh đạo toàn diện các hoạt động kinh tế, nông lâm nghiệp, tài nguyên môi trường (QĐ 695); chịu trách nhiệm trực tiếp trước UBND tỉnh Thanh Hóa và Ban Thường vụ Tỉnh ủy về tiến độ báo cáo định kỳ Sở Nông nghiệp & Môi trường.
+                            </p>
+                        </div>
+                        <div>
+                            <h4 class="text-xs font-bold text-slate-400 uppercase tracking-wider mb-2">Chỉ số Hiệu suất trọng điểm (KPIs)</h4>
+                            <div class="space-y-2">
+                                <div class="flex justify-between items-start text-xs border-b border-slate-50 pb-1.5">
+                                    <span class="text-slate-700 font-medium">1. Hoàn thành chỉ tiêu phát triển sản xuất nông nghiệp và môi trường giao tại QĐ 695</span>
+                                    <span class="font-bold text-rose-600 shrink-0">&ge; 95% chỉ tiêu</span>
+                                </div>
+                                <div class="flex justify-between items-start text-xs border-b border-slate-50 pb-1.5">
+                                    <span class="text-slate-700 font-medium">2. Nộp báo cáo tháng, quý đúng hạn (trước ngày 15) và báo cáo 6 tháng (trước 03/06) trực tiếp Sở NN&MT</span>
+                                    <span class="font-bold text-rose-600 shrink-0">100% đúng hạn</span>
+                                </div>
+                                <div class="flex justify-between items-start text-xs border-b border-slate-50 pb-1.5">
+                                    <span class="text-slate-700 font-medium">3. Triển khai kế hoạch bảo vệ an ninh rừng, PCCC rừng bền vững vùng biên 2026</span>
+                                    <span class="font-bold text-rose-600 shrink-0">100% hoàn thành</span>
+                                </div>
+                                <div class="flex justify-between items-start text-xs pb-1.5">
+                                    <span class="text-slate-700 font-medium">4. Tỷ lệ giải quyết hồ sơ thủ tục hành chính liên thông lên cổng dịch vụ công cấp Tỉnh</span>
+                                    <span class="font-bold text-rose-600 shrink-0">&ge; 99% hồ sơ</span>
+                                </div>
+                            </div>
+                        </div>
+                        <button onclick="fillFormForRole('lanhdao')" class="w-full py-2 bg-rose-50 text-rose-700 hover:bg-rose-100 text-xs font-bold rounded-lg transition flex items-center justify-center gap-1.5">
+                            <i class="fa-solid fa-copy"></i> Áp dụng chức danh này vào bảng tự đánh giá
+                        </button>
+                    </div>
+
+                    <!-- Role: Youth Union Leader (Đoàn xã) -->
+                    <div class="lib-card bg-white border border-slate-200 rounded-xl shadow-sm p-6 hover:shadow-md transition space-y-4" data-role="doanthanhnien">
+                        <div class="flex items-center gap-3 border-b border-slate-100 pb-3">
+                            <div class="bg-indigo-50 text-indigo-600 p-2.5 rounded-lg"><i class="fa-solid fa-flag text-xl"></i></div>
+                            <div>
+                                <h3 class="font-black text-slate-900 text-base">Bí thư Đoàn TNCS Hồ Chí Minh</h3>
+                                <p class="text-xs text-slate-500">Cơ quan Đoàn thanh niên xã Na Mèo</p>
+                            </div>
+                        </div>
+                        <div>
+                            <h4 class="text-xs font-bold text-slate-400 uppercase tracking-wider mb-2">Mục tiêu chung (Objectives)</h4>
+                            <p class="text-xs text-slate-700 leading-relaxed bg-slate-50 p-2 rounded border-l-2 border-indigo-500">
+                                Tổ chức triển khai công tác Đoàn và phong trào thanh thiếu nhi cơ sở; phối hợp quản lý giáo dục thanh thiếu niên hư; hỗ trợ đắc lực các chiến dịch chuyển đổi số trực tiếp liên thông với Tỉnh đoàn.
+                            </p>
+                        </div>
+                        <div>
+                            <h4 class="text-xs font-bold text-slate-400 uppercase tracking-wider mb-2">Chỉ số Hiệu suất trọng điểm (KPIs)</h4>
+                            <div class="space-y-2">
+                                <div class="flex justify-between items-start text-xs border-b border-slate-50 pb-1.5">
+                                    <span class="text-slate-700 font-medium">1. Hoàn thành giáo dục, cảm hóa thanh thiếu niên hư vi phạm pháp luật theo Đề án Tỉnh</span>
+                                    <span class="font-bold text-indigo-600 shrink-0">&ge; 80% chỉ tiêu</span>
+                                </div>
+                                <div class="flex justify-between items-start text-xs border-b border-slate-50 pb-1.5">
+                                    <span class="text-slate-700 font-medium">2. Hoàn thành Đại hội đại biểu Hội LHTN Việt Nam xã khóa V đúng hướng dẫn của Tỉnh</span>
+                                    <span class="font-bold text-indigo-600 shrink-0">100% đúng tiến độ</span>
+                                </div>
+                                <div class="flex justify-between items-start text-xs border-b border-slate-50 pb-1.5">
+                                    <span class="text-slate-700 font-medium">3. Thành lập và phát huy vai trò Đội Thanh niên xung kích chuyển đổi số tại bản</span>
+                                    <span class="font-bold text-indigo-600 shrink-0">9/9 bản hoạt động</span>
+                                </div>
+                                <div class="flex justify-between items-start text-xs pb-1.5">
+                                    <span class="text-slate-700 font-medium">4. Tỷ lệ tập hợp thanh niên vùng đồng bào dân tộc thiểu số tham gia tổ chức</span>
+                                    <span class="font-bold text-indigo-600 shrink-0">&ge; 75% thanh niên</span>
+                                </div>
+                            </div>
+                        </div>
+                        <button onclick="fillFormForRole('doanthanhnien')" class="w-full py-2 bg-indigo-50 text-indigo-700 hover:bg-indigo-100 text-xs font-bold rounded-lg transition flex items-center justify-center gap-1.5">
+                            <i class="fa-solid fa-copy"></i> Áp dụng chức danh này vào bảng tự đánh giá
+                        </button>
+                    </div>
+
+                    <!-- Role: Women's Union Leader (Hội Phụ nữ) -->
+                    <div class="lib-card bg-white border border-slate-200 rounded-xl shadow-sm p-6 hover:shadow-md transition space-y-4" data-role="phunu">
+                        <div class="flex items-center gap-3 border-b border-slate-100 pb-3">
+                            <div class="bg-rose-50 text-rose-600 p-2.5 rounded-lg"><i class="fa-solid fa-venus text-xl"></i></div>
+                            <div>
+                                <h3 class="font-black text-slate-900 text-base">Chủ tịch Hội Liên hiệp Phụ nữ</h3>
+                                <p class="text-xs text-slate-500">Phó Chủ tịch MTTQ kiêm Chủ tịch Hội LHPN xã | Xã Na Mèo</p>
+                            </div>
+                        </div>
+                        <div>
+                            <h4 class="text-xs font-bold text-slate-400 uppercase tracking-wider mb-2">Mục tiêu chung (Objectives)</h4>
+                            <p class="text-xs text-slate-700 leading-relaxed bg-slate-50 p-2 rounded border-l-2 border-rose-500">
+                                Lãnh đạo hoạt động bảo vệ quyền lợi phụ nữ, trẻ em biên giới; đẩy mạnh cuộc vận động "Gia đình 5 không 3 sạch" bảo vệ môi trường theo chương trình liên tịch trực tiếp với Hội LHPN Tỉnh.
+                            </p>
+                        </div>
+                        <div>
+                            <h4 class="text-xs font-bold text-slate-400 uppercase tracking-wider mb-2">Chỉ số Hiệu suất trọng điểm (KPIs)</h4>
+                            <div class="space-y-2">
+                                <div class="flex justify-between items-start text-xs border-b border-slate-50 pb-1.5">
+                                    <span class="text-slate-700 font-medium">1. Tỷ lệ hội viên phụ nữ đạt chuẩn gia đình "5 không, 3 sạch" kiểu mẫu</span>
+                                    <span class="font-bold text-rose-600 shrink-0">&ge; 90% hội viên</span>
+                                </div>
+                                <div class="flex justify-between items-start text-xs border-b border-slate-50 pb-1.5">
+                                    <span class="text-slate-700 font-medium">2. Hỗ trợ sinh kế giúp hội viên thoát nghèo bền vững qua các quỹ của Tỉnh</span>
+                                    <span class="font-bold text-rose-600 shrink-0">&ge; 2 hộ / năm</span>
+                                </div>
+                                <div class="flex justify-between items-start text-xs border-b border-slate-50 pb-1.5">
+                                    <span class="text-slate-700 font-medium">3. Tham gia hòa giải dứt điểm tranh chấp, bạo lực gia đình tại cơ sở bản</span>
+                                    <span class="font-bold text-rose-600 shrink-0">100% vụ việc</span>
+                                </div>
+                                <div class="flex justify-between items-start text-xs pb-1.5">
+                                    <span class="text-slate-700 font-medium">4. Tỷ lệ phát triển, tập hợp hội viên mới vùng đồng bào dân tộc thiểu số</span>
+                                    <span class="font-bold text-rose-600 shrink-0">&ge; 85% phụ nữ</span>
+                                </div>
+                            </div>
+                        </div>
+                        <button onclick="fillFormForRole('phunu')" class="w-full py-2 bg-rose-50 text-rose-700 hover:bg-rose-100 text-xs font-bold rounded-lg transition flex items-center justify-center gap-1.5">
+                            <i class="fa-solid fa-copy"></i> Áp dụng chức danh này vào bảng tự đánh giá
+                        </button>
+                    </div>
+
+                    <!-- Role: Farmers' Association Leader (Hội Nông dân) -->
+                    <div class="lib-card bg-white border border-slate-200 rounded-xl shadow-sm p-6 hover:shadow-md transition space-y-4" data-role="nongdan">
+                        <div class="flex items-center gap-3 border-b border-slate-100 pb-3">
+                            <div class="bg-emerald-50 text-emerald-600 p-2.5 rounded-lg"><i class="fa-solid fa-cow text-xl"></i></div>
+                            <div>
+                                <h3 class="font-black text-slate-900 text-base">Chủ tịch Hội Nông dân</h3>
+                                <p class="text-xs text-slate-500">Phó Chủ tịch MTTQ kiêm Chủ tịch Hội Nông dân xã | Xã Na Mèo</p>
+                            </div>
+                        </div>
+                        <div>
+                            <h4 class="text-xs font-bold text-slate-400 uppercase tracking-wider mb-2">Mục tiêu chung (Objectives)</h4>
+                            <p class="text-xs text-slate-700 leading-relaxed bg-slate-50 p-2 rounded border-l-2 border-emerald-500">
+                                Phát động phong trào nông dân sản xuất giỏi; xây dựng các mô hình nông nghiệp VietGAP, nông nghiệp tuần hoàn, bảo vệ môi trường, ứng dụng công nghệ theo định hướng phát triển nông lâm nghiệp bền vững tại QĐ 695.
+                            </p>
+                        </div>
+                        <div>
+                            <h4 class="text-xs font-bold text-slate-400 uppercase tracking-wider mb-2">Chỉ số Hiệu suất trọng điểm (KPIs)</h4>
+                            <div class="space-y-2">
+                                <div class="flex justify-between items-start text-xs border-b border-slate-50 pb-1.5">
+                                    <span class="text-slate-700 font-medium">1. Triển khai các mô hình phát triển lâm nghiệp bền vững vùng biên (trồng luồng, quế, phục tráng luồng)</span>
+                                    <span class="font-bold text-emerald-600 shrink-0">100% kế hoạch</span>
+                                </div>
+                                <div class="flex justify-between items-start text-xs border-b border-slate-50 pb-1.5">
+                                    <span class="text-slate-700 font-medium">2. Tỷ lệ hội viên nông dân đạt danh hiệu "Sản xuất kinh doanh giỏi" kiểu mẫu của Tỉnh</span>
+                                    <span class="font-bold text-emerald-600 shrink-0">&ge; 60% tổng hộ</span>
+                                </div>
+                                <div class="flex justify-between items-start text-xs border-b border-slate-50 pb-1.5">
+                                    <span class="text-slate-700 font-medium">3. Tổ chức tập huấn nông nghiệp xanh, nông nghiệp bảo vệ môi trường sinh thái biên giới</span>
+                                    <span class="font-bold text-emerald-600 shrink-0">&ge; 4 lớp/năm</span>
+                                </div>
+                                <div class="flex justify-between items-start text-xs pb-1.5">
+                                    <span class="text-slate-700 font-medium">4. Huy động nông dân tham gia làm sạch môi trường, thu gom vỏ thuốc BVTV theo CV 115</span>
+                                    <span class="font-bold text-emerald-600 shrink-0">100% chỉ tiêu</span>
+                                </div>
+                            </div>
+                        </div>
+                        <button onclick="fillFormForRole('nongdan')" class="w-full py-2 bg-emerald-50 text-emerald-700 hover:bg-emerald-100 text-xs font-bold rounded-lg transition flex items-center justify-center gap-1.5">
+                            <i class="fa-solid fa-copy"></i> Áp dụng chức danh này vào bảng tự đánh giá
+                        </button>
+                    </div>
+
+                    <!-- Role: Veterans' Association Leader (Hội Cựu chiến binh) -->
+                    <div class="lib-card bg-white border border-slate-200 rounded-xl shadow-sm p-6 hover:shadow-md transition space-y-4" data-role="cuuchienbinh">
+                        <div class="flex items-center gap-3 border-b border-slate-100 pb-3">
+                            <div class="bg-amber-50 text-amber-600 p-2.5 rounded-lg"><i class="fa-solid fa-medal text-xl"></i></div>
+                            <div>
+                                <h3 class="font-black text-slate-900 text-base">Chủ tịch Hội Cựu chiến binh</h3>
+                                <p class="text-xs text-slate-500">Phó Chủ tịch MTTQ kiêm Chủ tịch Hội CCB xã | Xã Na Mèo</p>
+                            </div>
+                        </div>
+                        <div>
+                            <h4 class="text-xs font-bold text-slate-400 uppercase tracking-wider mb-2">Mục tiêu chung (Objectives)</h4>
+                            <p class="text-xs text-slate-700 leading-relaxed bg-slate-50 p-2 rounded border-l-2 border-amber-500">
+                                Phát huy phẩm chất "Bộ đội Cụ Hồ", đi đầu bảo vệ Đảng, chính quyền; phối hợp Bộ đội Biên phòng tuần tra biên giới mốc quốc giới; báo cáo trực tiếp cơ quan chuyên trách cấp Tỉnh.
+                            </p>
+                        </div>
+                        <div>
+                            <h4 class="text-xs font-bold text-slate-400 uppercase tracking-wider mb-2">Chỉ số Hiệu suất trọng điểm (KPIs)</h4>
+                            <div class="space-y-2">
+                                <div class="flex justify-between items-start text-xs border-b border-slate-50 pb-1.5">
+                                    <span class="text-slate-700 font-medium">1. Tỷ lệ gia đình hội viên đạt tiêu chí "Cựu chiến binh gương mẫu"</span>
+                                    <span class="font-bold text-amber-600 shrink-0">&ge; 98% hội viên</span>
+                                </div>
+                                <div class="flex justify-between items-start text-xs border-b border-slate-50 pb-1.5">
+                                    <span class="text-slate-700 font-medium">2. Phối hợp lực lượng Biên phòng, Công an tuần tra mốc biên giới quốc gia</span>
+                                    <span class="font-bold text-amber-600 shrink-0">&ge; 6 đợt/năm</span>
+                                </div>
+                                <div class="flex justify-between items-start text-xs border-b border-slate-50 pb-1.5">
+                                    <span class="text-slate-700 font-medium">3. Giáo dục truyền thống lịch sử, truyền thống cách mạng biên cương cho thanh thiếu nhi</span>
+                                    <span class="font-bold text-amber-600 shrink-0">&ge; 4 buổi chuyên đề</span>
+                                </div>
+                                <div class="flex justify-between items-start text-xs pb-1.5">
+                                    <span class="text-slate-700 font-medium">4. Tỷ lệ hộ gia đình hội viên không vi phạm quy chế biên giới đất liền</span>
+                                    <span class="font-bold text-amber-600 shrink-0">100% hội viên</span>
+                                </div>
+                            </div>
+                        </div>
+                        <button onclick="fillFormForRole('cuuchienbinh')" class="w-full py-2 bg-amber-50 text-amber-700 hover:bg-amber-100 text-xs font-bold rounded-lg transition flex items-center justify-center gap-1.5">
+                            <i class="fa-solid fa-copy"></i> Áp dụng chức danh này vào bảng tự đánh giá
+                        </button>
+                    </div>
+
+                    <!-- Role: Phó Bí thư Thường trực Đảng ủy -->
+                    <div class="lib-card bg-white border border-slate-200 rounded-xl shadow-sm p-6 hover:shadow-md transition space-y-4" data-role="pbt">
+                        <div class="flex items-center gap-3 border-b border-slate-100 pb-3">
+                            <div class="bg-rose-100 text-rose-800 p-2.5 rounded-lg"><i class="fa-solid fa-user-shield text-xl"></i></div>
+                            <div>
+                                <h3 class="font-black text-slate-900 text-base">Phó Bí thư Thường trực Đảng ủy</h3>
+                                <p class="text-xs text-slate-500">Mã VTVL: PBT-TT | Thường trực Đảng ủy xã Na Mèo</p>
+                            </div>
+                        </div>
+                        <div>
+                            <h4 class="text-xs font-bold text-slate-400 uppercase tracking-wider mb-2">Mục tiêu chung (Objectives)</h4>
+                            <p class="text-xs text-slate-700 leading-relaxed bg-slate-50 p-2 rounded border-l-2 border-rose-600">
+                                Chủ trì, điều hành công tác xây dựng Đảng, quy hoạch cán bộ; đôn đốc hoạt động chính quyền và tổ chức chính trị - xã hội bám sát Kế hoạch của Tỉnh ủy Thanh Hóa không qua trung gian.
+                            </p>
+                        </div>
+                        <div>
+                            <h4 class="text-xs font-bold text-slate-400 uppercase tracking-wider mb-2">Chỉ số Hiệu suất trọng điểm (KPIs)</h4>
+                            <div class="space-y-2">
+                                <div class="flex justify-between items-start text-xs border-b border-slate-50 pb-1.5">
+                                    <span class="text-slate-700 font-medium">1. Hoàn tất xây dựng phương án Quy hoạch BCH, Ban Thường vụ theo KH 32-KH/ĐU</span>
+                                    <span class="font-bold text-rose-700 shrink-0">Trước 23/3/2026</span>
+                                </div>
+                                <div class="flex justify-between items-start text-xs border-b border-slate-50 pb-1.5">
+                                    <span class="text-slate-700 font-medium">2. Chỉ đạo 100% chi bộ trực thuộc đạt chuẩn "Chi bộ bốn tốt", sinh hoạt cấp ủy số hóa</span>
+                                    <span class="font-bold text-rose-700 shrink-0">&ge; 85% chi bộ đạt</span>
+                                </div>
+                                <div class="flex justify-between items-start text-xs pb-1.5">
+                                    <span class="text-slate-700 font-medium">3. Tổ chức đợt học tập, quán triệt Nghị quyết 57-NQ/TW và quy định 1053 cho đảng viên</span>
+                                    <span class="font-bold text-rose-700 shrink-0">100% đảng viên</span>
+                                </div>
+                            </div>
+                        </div>
+                        <button onclick="fillFormForRole('pbt')" class="w-full py-2 bg-rose-50 text-rose-800 hover:bg-rose-100 text-xs font-bold rounded-lg transition flex items-center justify-center gap-1.5">
+                            <i class="fa-solid fa-copy"></i> Áp dụng chức danh này vào bảng tự đánh giá
+                        </button>
+                    </div>
+
+                    <!-- Role: Phó Chủ nhiệm Ủy ban Kiểm tra -->
+                    <div class="lib-card bg-white border border-slate-200 rounded-xl shadow-sm p-6 hover:shadow-md transition space-y-4" data-role="ubkt">
+                        <div class="flex items-center gap-3 border-b border-slate-100 pb-3">
+                            <div class="bg-red-100 text-red-800 p-2.5 rounded-lg"><i class="fa-solid fa-scale-balanced text-xl"></i></div>
+                            <div>
+                                <h3 class="font-black text-slate-900 text-base">Phó Chủ nhiệm Ủy ban Kiểm tra</h3>
+                                <p class="text-xs text-slate-500">Mã VTVL: UBKT-PCN | Cơ quan Kiểm tra Đảng ủy xã</p>
+                            </div>
+                        </div>
+                        <div>
+                            <h4 class="text-xs font-bold text-slate-400 uppercase tracking-wider mb-2">Mục tiêu chung (Objectives)</h4>
+                            <p class="text-xs text-slate-700 leading-relaxed bg-slate-50 p-2 rounded border-l-2 border-red-600">
+                                Giúp Chủ nhiệm kiểm tra, giám sát đảng viên và tổ chức đảng trực thuộc; phòng chống tham nhũng, ngăn chặn biểu hiện đùn đẩy trách nhiệm công vụ nộp báo cáo trực tiếp UBKT Tỉnh ủy.
+                            </p>
+                        </div>
+                        <div>
+                            <h4 class="text-xs font-bold text-slate-400 uppercase tracking-wider mb-2">Chỉ số Hiệu suất trọng điểm (KPIs)</h4>
+                            <div class="space-y-2">
+                                <div class="flex justify-between items-start text-xs border-b border-slate-50 pb-1.5">
+                                    <span class="text-slate-700 font-medium">1. Hoàn thành cuộc kiểm tra chuyên đề đảng viên có biểu hiện suy thoái theo Quy định 02</span>
+                                    <span class="font-bold text-red-700 shrink-0">100% kế hoạch</span>
+                                </div>
+                                <div class="flex justify-between items-start text-xs border-b border-slate-50 pb-1.5">
+                                    <span class="text-slate-700 font-medium">2. Tiếp nhận, xác minh phân loại và giải quyết dứt điểm đơn thư khiếu nại tố cáo</span>
+                                    <span class="font-bold text-red-700 shrink-0">Đúng hạn 100%</span>
+                                </div>
+                                <div class="flex justify-between items-start text-xs pb-1.5">
+                                    <span class="text-slate-700 font-medium">3. Tham gia giám sát việc chấp hành công vụ hành chính chính quyền 2 cấp của công chức</span>
+                                    <span class="font-bold text-red-700 shrink-0">Hằng quý đạt tốt</span>
+                                </div>
+                            </div>
+                        </div>
+                        <button onclick="fillFormForRole('ubkt')" class="w-full py-2 bg-red-50 text-red-800 hover:bg-red-100 text-xs font-bold rounded-lg transition flex items-center justify-center gap-1.5">
+                            <i class="fa-solid fa-copy"></i> Áp dụng chức danh này vào bảng tự đánh giá
+                        </button>
+                    </div>
+
+                    <!-- Role: Chủ tịch Ủy ban MTTQ xã -->
+                    <div class="lib-card bg-white border border-slate-200 rounded-xl shadow-sm p-6 hover:shadow-md transition space-y-4" data-role="mttq">
+                        <div class="flex items-center gap-3 border-b border-slate-100 pb-3">
+                            <div class="bg-yellow-100 text-yellow-800 p-2.5 rounded-lg"><i class="fa-solid fa-handshake-angle text-xl"></i></div>
+                            <div>
+                                <h3 class="font-black text-slate-900 text-base">Chủ tịch Ủy ban MTTQ xã</h3>
+                                <p class="text-xs text-slate-500">Mã VTVL: CT-MTTQ | Ủy ban MTTQ Việt Nam xã Na Mèo</p>
+                            </div>
+                        </div>
+                        <div>
+                            <h4 class="text-xs font-bold text-slate-400 uppercase tracking-wider mb-2">Mục tiêu chung (Objectives)</h4>
+                            <p class="text-xs text-slate-700 leading-relaxed bg-slate-50 p-2 rounded border-l-2 border-yellow-600">
+                                Phát huy sức mạnh đại đoàn kết các dân tộc thiểu số biên giới; tổ chức các phong trào thi đua nông thôn mới, hiến đất làm đường và bảo vệ môi trường theo đúng chỉ đạo của Ủy ban MTTQ Tỉnh.
+                            </p>
+                        </div>
+                        <div>
+                            <h4 class="text-xs font-bold text-slate-400 uppercase tracking-wider mb-2">Chỉ số Hiệu suất trọng điểm (KPIs)</h4>
+                            <div class="space-y-2">
+                                <div class="flex justify-between items-start text-xs border-b border-slate-50 pb-1.5">
+                                    <span class="text-slate-700 font-medium">1. Huy động xã hội hóa hỗ trợ xây dựng Nhà đại đoàn kết cho hộ nghèo vùng biên</span>
+                                    <span class="font-bold text-yellow-800 shrink-0">&ge; 2 nhà/năm</span>
+                                </div>
+                                <div class="flex justify-between items-start text-xs border-b border-slate-50 pb-1.5">
+                                    <span class="text-slate-700 font-medium">2. Vận động nhân dân tham gia dọn dẹp vệ sinh môi trường, xử lý rác theo CV 115</span>
+                                    <span class="font-bold text-yellow-800 shrink-0">9/9 bản tham gia</span>
+                                </div>
+                                <div class="flex justify-between items-start text-xs pb-1.5">
+                                    <span class="text-slate-700 font-medium">3. Đạt tỷ lệ hòa giải dứt điểm tranh chấp, mâu thuẫn gia đình ngay tại địa bàn bản</span>
+                                    <span class="font-bold text-yellow-800 shrink-0">&ge; 90% vụ việc</span>
+                                </div>
+                            </div>
+                        </div>
+                        <button onclick="fillFormForRole('mttq')" class="w-full py-2 bg-yellow-50 text-yellow-800 hover:bg-yellow-100 text-xs font-bold rounded-lg transition flex items-center justify-center gap-1.5">
+                            <i class="fa-solid fa-copy"></i> Áp dụng chức danh này vào bảng tự đánh giá
+                        </button>
+                    </div>
+
+                    <!-- Role: Chỉ huy trưởng Ban Chỉ huy Quân sự xã -->
+                    <div class="lib-card bg-white border border-slate-200 rounded-xl shadow-sm p-6 hover:shadow-md transition space-y-4" data-role="quan_su">
+                        <div class="flex items-center gap-3 border-b border-slate-100 pb-3">
+                            <div class="bg-emerald-100 text-emerald-800 p-2.5 rounded-lg"><i class="fa-solid fa-shield-halved text-xl"></i></div>
+                            <div>
+                                <h3 class="font-black text-slate-900 text-base">Chỉ trưởng Ban CHQS xã</h3>
+                                <p class="text-xs text-slate-500">Công chức Quốc phòng - Quân sự | UBND xã Na Mèo</p>
+                            </div>
+                        </div>
+                        <div>
+                            <h4 class="text-xs font-bold text-slate-400 uppercase tracking-wider mb-2">Mục tiêu chung (Objectives)</h4>
+                            <p class="text-xs text-slate-700 leading-relaxed bg-slate-50 p-2 rounded border-l-2 border-emerald-600">
+                                Tham mưu công tác quốc phòng địa phương, tuyển quân; huấn luyện dân quân cơ động và phối hợp Đồn Biên phòng tuần tra biên giới bảo vệ vững chắc chủ quyền mốc giới quốc gia.
+                            </p>
+                        </div>
+                        <div>
+                            <h4 class="text-xs font-bold text-slate-400 uppercase tracking-wider mb-2">Chỉ số Hiệu suất trọng điểm (KPIs)</h4>
+                            <div class="space-y-2">
+                                <div class="flex justify-between items-start text-xs border-b border-slate-50 pb-1.5">
+                                    <span class="text-slate-700 font-medium">1. Hoàn thành chỉ tiêu huấn luyện dân quân tự vệ, dân quân cơ động hằng năm</span>
+                                    <span class="font-bold text-emerald-800 shrink-0">100% chỉ tiêu</span>
+                                </div>
+                                <div class="flex justify-between items-start text-xs border-b border-slate-50 pb-1.5">
+                                    <span class="text-emerald-800 font-bold shrink-0">100% đạt chuẩn</span>
+                                </div>
+                                <div class="flex justify-between items-start text-xs pb-1.5">
+                                    <span class="text-slate-700 font-medium">3. Phối hợp Đồn Biên phòng tuần tra biên cương bảo vệ mốc giới biên phòng (KH 33)</span>
+                                    <span class="font-bold text-emerald-800 shrink-0">&ge; 12 cuộc/năm</span>
+                                </div>
+                            </div>
+                        </div>
+                        <button onclick="fillFormForRole('quan_su')" class="w-full py-2 bg-emerald-50 text-emerald-800 hover:bg-emerald-100 text-xs font-bold rounded-lg transition flex items-center justify-center gap-1.5">
+                            <i class="fa-solid fa-copy"></i> Áp dụng chức danh này vào bảng tự đánh giá
+                        </button>
+                    </div>
+
+                    <!-- Role: Phó Trưởng Ban Xây dựng Đảng -->
+                    <div class="lib-card bg-white border border-slate-200 rounded-xl shadow-sm p-6 hover:shadow-md transition space-y-4" data-role="xaydungdang">
+                        <div class="flex items-center gap-3 border-b border-slate-100 pb-3">
+                            <div class="bg-indigo-100 text-indigo-800 p-2.5 rounded-lg"><i class="fa-solid fa-user-gear text-xl"></i></div>
+                            <div>
+                                <h3 class="font-black text-slate-900 text-base">Phó Trưởng Ban Xây dựng Đảng</h3>
+                                <p class="text-xs text-slate-500">Mã VTVL: VPĐU-XDD | Thường trực Đảng ủy xã Na Mèo</p>
+                            </div>
+                        </div>
+                        <div>
+                            <h4 class="text-xs font-bold text-slate-400 uppercase tracking-wider mb-2">Mục tiêu chung (Objectives)</h4>
+                            <p class="text-xs text-slate-700 leading-relaxed bg-slate-50 p-2 rounded border-l-2 border-indigo-500">
+                                Tham mưu công tác rà soát, thẩm định quy trình kết nạp và quản lý hồ sơ bồi dưỡng đảng viên mới theo Kế hoạch 18-KH/ĐU; giúp Thường trực theo dõi tiến độ các chỉ tiêu thi đua.
+                            </p>
+                        </div>
+                        <div>
+                            <h4 class="text-xs font-bold text-slate-400 uppercase tracking-wider mb-2">Chỉ số Hiệu suất trọng điểm (KPIs)</h4>
+                            <div class="space-y-2">
+                                <div class="flex justify-between items-start text-xs border-b border-slate-50 pb-1.5">
+                                    <span class="text-slate-700 font-medium">1. Tham mưu rà soát, đánh giá tiến độ tạo nguồn, bồi dưỡng kết nạp đảng viên mới (KH 18-KH/ĐU)</span>
+                                    <span class="font-bold text-indigo-600 shrink-0">Hằng quý hoàn thành tốt</span>
+                                </div>
+                                <div class="flex justify-between items-start text-xs border-b border-slate-50 pb-1.5">
+                                    <span class="text-slate-700 font-medium">2. Tỷ lệ hồ sơ quần chúng ưu tú được thẩm định, đề nghị kết nạp bảo đảm chính xác, đúng quy trình</span>
+                                    <span class="font-bold text-indigo-600 shrink-0">100% chuẩn xác</span>
+                                </div>
+                                <div class="flex justify-between items-start text-xs pb-1.5">
+                                    <span class="text-slate-700 font-medium">3. Tham gia tổng hợp báo cáo đánh giá kết quả thực hiện phát triển đảng viên gửi Tỉnh ủy</span>
+                                    <span class="font-bold text-indigo-600 shrink-0">Đúng hạn trước ngày 15</span>
+                                </div>
+                            </div>
+                        </div>
+                        <button onclick="fillFormForRole('xaydungdang')" class="w-full py-2 bg-indigo-50 text-indigo-700 hover:bg-indigo-100 text-xs font-bold rounded-lg transition flex items-center justify-center gap-1.5">
+                            <i class="fa-solid fa-copy"></i> Áp dụng chức danh này vào bảng tự đánh giá
+                        </button>
+                    </div>
+
+                    <!-- Role: Tư pháp - Hộ tịch -->
+                    <div class="lib-card bg-white border border-slate-200 rounded-xl shadow-sm p-6 hover:shadow-md transition space-y-4" data-role="tuphap">
+                        <div class="flex items-center gap-3 border-b border-slate-100 pb-3">
+                            <div class="bg-cyan-100 text-cyan-800 p-2.5 rounded-lg"><i class="fa-solid fa-file-signature text-xl"></i></div>
+                            <div>
+                                <h3 class="font-black text-slate-900 text-base">Công chức Tư pháp - Hộ tịch</h3>
+                                <p class="text-xs text-slate-500">Mã VTVL: UBND-TP | Bộ phận Một cửa UBND xã Na Mèo</p>
+                            </div>
+                        </div>
+                        <div>
+                            <h4 class="text-xs font-bold text-slate-400 uppercase tracking-wider mb-2">Mục tiêu chung (Objectives)</h4>
+                            <p class="text-xs text-slate-700 leading-relaxed bg-slate-50 p-2 rounded border-l-2 border-cyan-500">
+                                Quản lý công tác tư pháp, hộ tịch, chứng thực; thực hiện phổ biến giáo dục pháp luật; giải quyết dứt điểm các vướng mắc hành chính liên thông lên cấp Tỉnh.
+                            </p>
+                        </div>
+                        <div>
+                            <h4 class="text-xs font-bold text-slate-400 uppercase tracking-wider mb-2">Chỉ số Hiệu suất trọng điểm (KPIs)</h4>
+                            <div class="space-y-2">
+                                <div class="flex justify-between items-start text-xs border-b border-slate-50 pb-1.5">
+                                    <span class="text-slate-700 font-medium">1. Tỷ lệ giải quyết hồ sơ chứng thực, hộ tịch đúng hạn cho công dân</span>
+                                    <span class="font-bold text-cyan-600 shrink-0">&ge; 99.5% đúng hạn</span>
+                                </div>
+                                <div class="flex justify-between items-start text-xs border-b border-slate-50 pb-1.5">
+                                    <span class="text-slate-700 font-medium">2. Hoàn thành số hóa sổ hộ tịch lịch sử lưu trữ trên địa bàn xã (KH 37)</span>
+                                    <span class="font-bold text-cyan-600 shrink-0">100% hoàn thành</span>
+                                </div>
+                                <div class="flex justify-between items-start text-xs pb-1.5">
+                                    <span class="text-slate-700 font-medium">3. Phối hợp tổ chức hòa giải cơ sở các mâu thuẫn tranh chấp đất đai, dân sự tại bản</span>
+                                    <span class="font-bold text-cyan-600 shrink-0">&ge; 90% thành công</span>
+                                </div>
+                            </div>
+                        </div>
+                        <button onclick="fillFormForRole('tuphap')" class="w-full py-2 bg-cyan-50 text-cyan-800 hover:bg-cyan-100 text-xs font-bold rounded-lg transition flex items-center justify-center gap-1.5">
+                            <i class="fa-solid fa-copy"></i> Áp dụng chức danh này vào bảng tự đánh giá
+                        </button>
+                    </div>
+
+                    <!-- Role: Phó Ban Văn hóa - xã hội -->
+                    <div class="lib-card bg-white border border-slate-200 rounded-xl shadow-sm p-6 hover:shadow-md transition space-y-4" data-role="phovanhoa">
+                        <div class="flex items-center gap-3 border-b border-slate-100 pb-3">
+                            <div class="bg-violet-100 text-violet-800 p-2.5 rounded-lg"><i class="fa-solid fa-users-viewfinder text-xl"></i></div>
+                            <div>
+                                <h3 class="font-black text-slate-900 text-base">Phó Ban Văn hóa - xã hội xã</h3>
+                                <p class="text-xs text-slate-500">Mã VTVL: UBND-VHXH | Bộ phận văn hóa - xã hội xã Na Mèo</p>
+                            </div>
+                        </div>
+                        <div>
+                            <h4 class="text-xs font-bold text-slate-400 uppercase tracking-wider mb-2">Mục tiêu chung (Objectives)</h4>
+                            <p class="text-xs text-slate-700 leading-relaxed bg-slate-50 p-2 rounded border-l-2 border-violet-500">
+                                Tham mưu công tác quản lý lễ hội, nếp sống văn hóa, gia đình; phối hợp chính sách xã hội, xóa đói giảm nghèo vùng biên trực tiếp liên thông với Sở Văn hóa, Thể thao và Du lịch cấp Tỉnh.
+                            </p>
+                        </div>
+                        <div>
+                            <h4 class="text-xs font-bold text-slate-400 uppercase tracking-wider mb-2">Chỉ số Hiệu suất trọng điểm (KPIs)</h4>
+                            <div class="space-y-2">
+                                <div class="flex justify-between items-start text-xs border-b border-slate-50 pb-1.5">
+                                    <span class="text-slate-700 font-medium">1. Tỷ lệ hoàn thành rà soát các hộ nghèo, hộ cận nghèo vùng đồng bào thiểu số biên giới hằng quý</span>
+                                    <span class="font-bold text-violet-600 shrink-0">100% đúng hạn</span>
+                                </div>
+                                <div class="flex justify-between items-start text-xs border-b border-slate-50 pb-1.5">
+                                    <span class="text-slate-700 font-medium">2. Xây dựng kế hoạch bảo tồn văn hóa Thái cổ và nâng cao đời sống tinh thần cho nhân dân bản kiểu mẫu</span>
+                                    <span class="font-bold text-violet-600 shrink-0">Hoàn thành tốt</span>
+                                </div>
+                                <div class="flex justify-between items-start text-xs pb-1.5">
+                                    <span class="text-slate-700 font-medium">3. Tham mưu, đôn đốc các bản đăng ký gia đình văn hóa, bản văn hóa nông thôn mới bền vững năm 2026</span>
+                                    <span class="font-bold text-violet-600 shrink-0">&ge; 90% đạt chuẩn</span>
+                                </div>
+                            </div>
+                        </div>
+                        <button onclick="fillFormForRole('phovanhoa')" class="w-full py-2 bg-violet-50 text-violet-800 hover:bg-violet-100 text-xs font-bold rounded-lg transition flex items-center justify-center gap-1.5">
+                            <i class="fa-solid fa-copy"></i> Áp dụng chức danh này vào bảng tự đánh giá
+                        </button>
+                    </div>
+
+                </div>
+            </div>
+        </section>
+
+        <!-- ================= TAB: INTERACTIVE EVALUATION ================= -->
+        <section id="content-evaluate" class="tab-content hidden space-y-6">
+            <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+                <!-- Evaluation Form (Left/Main Panel) -->
+                <div class="bg-white p-6 rounded-xl shadow-sm border border-slate-200 lg:col-span-2 space-y-6">
+                    <div>
+                        <h2 class="text-lg font-black text-slate-900 uppercase">Bảng tự đánh giá kết quả hiệu quả công việc hằng quý</h2>
+                        <p class="text-xs text-slate-500 mt-1">Dành cho cán bộ, công chức xã Na Mèo tự chấm điểm theo Quyết định 1053-QĐ/TU và Quy định 02-QĐ/ĐU trực tiếp trình Tỉnh ủy phê duyệt</p>
+                    </div>
+
+                    <!-- Personal Information Form with Select Dropdown linked to 43 staff members -->
+                    <div class="p-4 bg-slate-50 rounded-lg border border-slate-200 grid grid-cols-1 sm:grid-cols-2 gap-4">
+                        <div>
+                            <label class="block text-xs font-bold text-slate-600 uppercase mb-1">Chọn Cán bộ / Công chức</label>
+                            <select id="eval-staff-select" onchange="autoFillStaffInfo()" class="w-full px-3 py-1.5 text-sm rounded border border-slate-300 bg-white focus:outline-none focus:border-primary-500">
+                                <option value="">-- Vui lòng chọn đồng chí tự kiểm điểm --</option>
+                                <optgroup label="Khối Đảng & MTTQ, Đoàn thể Xã">
+                                    <!-- Options filled dynamically -->
+                                </optgroup>
+                                <optgroup label="Khối UBND & Chuyên môn">
+                                    <!-- Options filled dynamically -->
+                                </optgroup>
+                            </select>
+                        </div>
+                        <div>
+                            <label class="block text-xs font-bold text-slate-600 uppercase mb-1">Họ và tên cán bộ</label>
+                            <input type="text" id="eval-name" readonly class="w-full px-3 py-1.5 text-sm rounded border border-slate-200 bg-slate-100 text-slate-500 font-semibold focus:outline-none">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-bold text-slate-600 uppercase mb-1">Chức danh / Vị trí việc làm</label>
+                            <input type="text" id="eval-title" readonly class="w-full px-3 py-1.5 text-sm rounded border border-slate-200 bg-slate-100 text-slate-500 focus:outline-none">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-bold text-slate-600 uppercase mb-1">Cơ quan / Đơn vị</label>
+                            <input type="text" id="eval-unit" readonly class="w-full px-3 py-1.5 text-sm rounded border border-slate-200 bg-slate-100 text-slate-500 focus:outline-none">
+                        </div>
+                        <div class="sm:col-span-2">
+                            <label class="block text-xs font-bold text-slate-600 uppercase mb-1">Kỳ đánh giá tự chấm</label>
+                            <select id="eval-quarter" class="w-full px-3 py-1.5 text-sm rounded border border-slate-300 bg-white focus:outline-none focus:border-primary-500">
+                                <option value="Quý I / 2026">Quý I / 2026</option>
+                                <option value="Quý II / 2026" selected>Quý II / 2026</option>
+                                <option value="Quý III / 2026">Quý III / 2026</option>
+                                <option value="Quý IV / 2026">Quý IV / 2026</option>
+                                <option value="Cả năm 2026">Cả năm 2026</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <!-- SCORING CATEGORIES -->
+                    <div class="space-y-6">
+                        <!-- Group A: Tiêu chí chung (30%) -->
+                        <div>
+                            <div class="flex items-center gap-2 mb-3">
+                                <span class="bg-primary-600 text-white font-bold text-xs px-2.5 py-1 rounded">PHẦN I</span>
+                                <h3 class="font-black text-slate-800 text-sm uppercase">Nhóm tiêu chí đánh giá chung (Tối đa 30 điểm)</h3>
+                            </div>
+                            
+                            <div class="space-y-4 border border-slate-100 rounded-lg p-4 bg-white shadow-inner">
+                                <!-- Item A.1 -->
+                                <div class="space-y-2">
+                                    <div class="flex justify-between items-center text-xs">
+                                        <span class="font-semibold text-slate-700">1. Chính trị tư tưởng (Max: 7.5 điểm)</span>
+                                        <div class="flex items-center gap-2">
+                                            <span class="text-xs text-slate-400">Điểm tự chấm:</span>
+                                            <input type="number" step="0.1" max="7.5" min="0" id="score-a1" value="7.5" oninput="syncInputsFromBox('a1')" class="w-16 px-2 py-0.5 border border-slate-300 text-center font-bold text-primary-600 rounded">
+                                        </div>
+                                    </div>
+                                    <p class="text-[11px] text-slate-400">Kiên định chủ nghĩa Mác-Lênin, tư tưởng Hồ Chí Minh; chấp hành nghiêm túc đường lối chỉ đạo trực tiếp của Tỉnh ủy và Trung ương; tuyên truyền vận động gia đình chấp hành đúng chính sách của Nhà nước.</p>
+                                    <input type="range" step="0.1" max="7.5" min="0" id="slider-a1" value="7.5" oninput="syncInputs('a1')" class="w-full accent-primary-600">
+                                </div>
+                                <!-- Item A.2 -->
+                                <div class="space-y-2 pt-3 border-t border-slate-100">
+                                    <div class="flex justify-between items-center text-xs">
+                                        <span class="font-semibold text-slate-700">2. Đạo đức, lối sống (Max: 7.5 điểm)</span>
+                                        <div class="flex items-center gap-2">
+                                            <span class="text-xs text-slate-400">Điểm tự chấm:</span>
+                                            <input type="number" step="0.1" max="7.5" min="0" id="score-a2" value="7.5" oninput="syncInputsFromBox('a2')" class="w-16 px-2 py-0.5 border border-slate-300 text-center font-bold text-primary-600 rounded">
+                                        </div>
+                                    </div>
+                                    <p class="text-[11px] text-slate-400">Có lối sống trung thực, lành mạnh, giản dị, không tham nhũng, lãng phí; không có biểu hiện suy thoái đạo đức, lối sống, tự diễn biến, tự chuyển hóa.</p>
+                                    <input type="range" step="0.1" max="7.5" min="0" id="slider-a2" value="7.5" oninput="syncInputs('a2')" class="w-full accent-primary-600">
+                                </div>
+                                <!-- Item A.3 -->
+                                <div class="space-y-2 pt-3 border-t border-slate-100">
+                                    <div class="flex justify-between items-center text-xs">
+                                        <span class="font-semibold text-slate-700">3. Tác phong, lề lối làm việc (Max: 7.5 điểm)</span>
+                                        <div class="flex items-center gap-2">
+                                            <span class="text-xs text-slate-400">Điểm tự chấm:</span>
+                                            <input type="number" step="0.1" max="7.5" min="0" id="score-a3" value="7.5" oninput="syncInputsFromBox('a3')" class="w-16 px-2 py-0.5 border border-slate-300 text-center font-bold text-primary-600 rounded">
+                                        </div>
+                                    </div>
+                                    <p class="text-[11px] text-slate-400">Có trách nhiệm với công việc; tinh thần phối hợp tốt, lề lối làm việc khoa học, dân chủ, tôn trọng quần chúng nhân dân khi tiếp xúc hành chính vùng biên.</p>
+                                    <input type="range" step="0.1" max="7.5" min="0" id="slider-a3" value="7.5" oninput="syncInputs('a3')" class="w-full accent-primary-600">
+                                </div>
+                                <!-- Item A.4 -->
+                                <div class="space-y-2 pt-3 border-t border-slate-100">
+                                    <div class="flex justify-between items-center text-xs">
+                                        <span class="font-semibold text-slate-700">4. Ý thức tổ chức kỷ luật (Max: 7.5 điểm)</span>
+                                        <div class="flex items-center gap-2">
+                                            <span class="text-xs text-slate-400">Điểm tự chấm:</span>
+                                            <input type="number" step="0.1" max="7.5" min="0" id="score-a4" value="7.5" oninput="syncInputsFromBox('a4')" class="w-16 px-2 py-0.5 border border-slate-300 text-center font-bold text-primary-600 rounded">
+                                        </div>
+                                    </div>
+                                    <p class="text-[11px] text-slate-400">Chấp hành nghiêm kỷ cương hành chính và giờ làm việc; thực hiện báo cáo trung thực, đầy đủ trực tiếp lên cấp Tỉnh; tuân thủ quy chế làm việc cơ quan.</p>
+                                    <input type="range" step="0.1" max="7.5" min="0" id="slider-a4" value="7.5" oninput="syncInputs('a4')" class="w-full accent-primary-600">
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Group B: Kết quả thực hiện nhiệm vụ (70%) -->
+                        <div>
+                            <div class="flex items-center gap-2 mb-3">
+                                <span class="bg-primary-600 text-white font-bold text-xs px-2.5 py-1 rounded">PHẦN II</span>
+                                <h3 class="font-black text-slate-800 text-sm uppercase">Kết quả thực hiện chức trách, nhiệm vụ (Tối đa 70 điểm)</h3>
+                            </div>
+                            
+                            <div class="space-y-4 border border-slate-100 rounded-lg p-4 bg-white shadow-inner">
+                                <!-- Item B.1 -->
+                                <div class="space-y-2">
+                                    <div class="flex justify-between items-center text-xs">
+                                        <span class="font-semibold text-slate-700">1. Khối lượng công việc hoàn thành (Max: 30 điểm)</span>
+                                        <div class="flex items-center gap-2">
+                                            <span class="text-xs text-slate-400">Điểm tự chấm:</span>
+                                            <input type="number" step="0.1" max="30" min="0" id="score-b1" value="28" oninput="syncInputsFromBox('b1')" class="w-16 px-2 py-0.5 border border-slate-300 text-center font-bold text-primary-600 rounded">
+                                        </div>
+                                    </div>
+                                    <p class="text-[11px] text-slate-400">Đánh giá tỷ lệ phần trăm khối lượng công việc thực tế đã hoàn thành so với kế hoạch đề ra ban đầu hoặc khối lượng nhiệm vụ phát sinh bất ngờ được Tỉnh giao thêm.</p>
+                                    <input type="range" step="0.1" max="30" min="0" id="slider-b1" value="28" oninput="syncInputs('b1')" class="w-full accent-primary-600">
+                                </div>
+                                <!-- Item B.2 -->
+                                <div class="space-y-2 pt-3 border-t border-slate-100">
+                                    <div class="flex justify-between items-center text-xs">
+                                        <span class="font-semibold text-slate-700">2. Chất lượng, hiệu quả công việc (Max: 25 điểm)</span>
+                                        <div class="flex items-center gap-2">
+                                            <span class="text-xs text-slate-400">Điểm tự chấm:</span>
+                                            <input type="number" step="0.1" max="25" min="0" id="score-b2" value="23.5" oninput="syncInputsFromBox('b2')" class="w-16 px-2 py-0.5 border border-slate-300 text-center font-bold text-primary-600 rounded">
+                                        </div>
+                                    </div>
+                                    <p class="text-[11px] text-slate-400">Độ chuẩn xác, chất lượng chuyên môn cao, tính sáng tạo trong cách làm; không để xảy ra sai sót phải sửa đổi nhiều lần; đem lại lợi ích thiết thực cho đơn vị.</p>
+                                    <input type="range" step="0.1" max="25" min="0" id="slider-b2" value="23.5" oninput="syncInputs('b2')" class="w-full accent-primary-600">
+                                </div>
+                                <!-- Item B.3 -->
+                                <div class="space-y-2 pt-3 border-t border-slate-100">
+                                    <div class="flex justify-between items-center text-xs">
+                                        <span class="font-semibold text-slate-700">3. Tiến độ thực hiện nhiệm vụ (Max: 15 điểm)</span>
+                                        <div class="flex items-center gap-2">
+                                            <span class="text-xs text-slate-400">Điểm tự chấm:</span>
+                                            <input type="number" step="0.1" max="15" min="0" id="score-b3" value="14" oninput="syncInputsFromBox('b3')" class="w-16 px-2 py-0.5 border border-slate-300 text-center font-bold text-primary-600 rounded">
+                                        </div>
+                                    </div>
+                                    <p class="text-[11px] text-slate-400">Hoàn thành đúng thời gian quy định, trước hạn hoặc kịp thời. Các nhiệm vụ bất xuất thần phải được xử lý ngay lập tức bảo đảm quy trình làm việc thông suốt.</p>
+                                    <input type="range" step="0.1" max="15" min="0" id="slider-b3" value="14" oninput="syncInputs('b3')" class="w-full accent-primary-600">
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Special Checkboxes for Reg 02/QD 1053 Conditions -->
+                        <div class="bg-yellow-50/50 p-4 rounded-lg border border-yellow-200/60 space-y-3">
+                            <h4 class="text-xs font-bold text-yellow-800 uppercase tracking-wider"><i class="fa-solid fa-triangle-exclamation mr-1"></i>Kiểm soát điều kiện bổ sung (Theo Quyết định 02-QĐ/ĐU)</h4>
+                            
+                            <label class="flex items-start gap-2.5 cursor-pointer">
+                                <input type="checkbox" id="cond-exceed" checked onchange="calculateScores()" class="mt-1 accent-primary-600 rounded">
+                                <span class="text-xs text-slate-700 font-medium">
+                                    Cá nhân có ít nhất <strong>30%</strong> số lượng nhiệm vụ hoàn thành vượt mức kế hoạch/tiêu chuẩn quy định. (Bắt buộc để xếp loại Xuất Sắc).
+                                </span>
+                            </label>
+
+                            <label class="flex items-start gap-2.5 cursor-pointer border-t border-yellow-200/50 pt-2.5">
+                                <input type="checkbox" id="cond-violate" onchange="calculateScores()" class="mt-1 accent-rose-600 rounded">
+                                <span class="text-xs text-slate-700 font-medium text-rose-800">
+                                    Có vi phạm kỷ luật của cơ quan, tổ chức hoặc bị kỷ luật trong quý/năm. (Hệ thống sẽ tự động xếp loại Không hoàn thành nhiệm vụ).
+                                </span>
+                            </label>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Result & Summary Panel (Right Panel) -->
+                <div class="space-y-6">
+                    <!-- Real-time Result card -->
+                    <div class="bg-slate-900 text-white rounded-xl shadow-md p-6 space-y-6 border-b-4 border-yellow-500 sticky top-20">
+                        <div class="text-center border-b border-slate-800 pb-4">
+                            <span class="text-xs text-slate-400 font-bold uppercase tracking-wider">Kết quả Đánh giá Sơ bộ</span>
+                            <div class="text-5xl font-black text-yellow-400 mt-2" id="res-total-score">95.5</div>
+                            <span class="text-xs text-slate-400">Trên thang điểm 100 tối đa</span>
+                        </div>
+
+                        <div class="space-y-3">
+                            <div>
+                                <span class="text-xs text-slate-400 block font-semibold uppercase">Mức Xếp loại Chất lượng:</span>
+                                <span id="res-classification" class="text-lg font-bold text-emerald-400 block mt-1">Hoàn thành Xuất sắc nhiệm vụ</span>
+                            </div>
+                            
+                            <div class="bg-white/5 p-3 rounded text-xs text-slate-300 leading-relaxed border-l-2 border-emerald-500" id="res-explanation">
+                                Cán bộ đạt tổng điểm rất cao (trên 90 điểm) và đáp ứng đầy đủ điều kiện bổ sung: hoàn thành vượt chỉ tiêu ít nhất 30% khối lượng công việc chuyên môn đề ra.
+                            </div>
+                        </div>
+
+                        <!-- Gemini AI Integration Card -->
+                        <div class="bg-gradient-to-r from-violet-950 to-indigo-950 p-4 rounded-xl border border-violet-800/50 space-y-3">
+                            <h4 class="text-xs font-black text-violet-300 uppercase tracking-wider flex items-center gap-1.5">
+                                <i class="fa-solid fa-wand-magic-sparkles text-violet-400"></i>
+                                ✨ Trợ lý Thẩm định & Soạn thảo AI
+                            </h4>
+                            <p class="text-[11px] text-violet-200">
+                                Gemini AI sẽ thẩm định trực tiếp bảng điểm của đồng chí và tự động viết một bản tự nhận xét kiểm điểm chi tiết để gửi lên Hội đồng cấp Tỉnh bám sát Kế hoạch 18-KH/ĐU & Đề án 515.
+                            </p>
+                            <button onclick="generateSelfAssessmentReportWithAI()" class="w-full py-2 bg-violet-600 hover:bg-violet-700 text-white rounded-lg text-xs font-bold transition flex items-center justify-center gap-1">
+                                <span>✨ AI Soạn Bản Tự Kiểm Điểm</span>
+                            </button>
+                        </div>
+
+                        <div class="border-t border-slate-800 pt-4 space-y-2 text-xs">
+                            <div class="flex justify-between">
+                                <span class="text-slate-400">Điểm Tiêu chí chung:</span>
+                                <span class="font-bold text-slate-200" id="res-score-a">30 / 30đ</span>
+                            </div>
+                            <div class="flex justify-between">
+                                <span class="text-slate-400">Điểm Thực hiện Nhiệm vụ:</span>
+                                <span class="font-bold text-slate-200" id="res-score-b">65.5 / 70đ</span>
+                            </div>
+                        </div>
+
+                        <div class="pt-2">
+                            <button onclick="printReport()" class="w-full py-2.5 bg-yellow-500 hover:bg-yellow-600 text-slate-900 rounded-lg text-sm font-bold shadow transition flex items-center justify-center gap-2">
+                                <i class="fa-solid fa-print"></i> In/Xuất báo cáo tự kiểm điểm
+                            </button>
+                            <p class="text-[10px] text-center text-slate-400 mt-2">Phục vụ nộp cho Hội đồng Đánh giá xếp loại quý/năm trực thuộc Tỉnh ủy.</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ================= TAB: OKR TRACKER ================= -->
+        <section id="content-tracker" class="tab-content hidden space-y-6">
+            <div class="bg-white p-6 rounded-xl shadow-sm border border-slate-200">
+                <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 mb-6">
+                    <div>
+                        <h2 class="text-lg font-black text-slate-900 uppercase">Giám sát mục tiêu & Tiến độ OKRs trọng điểm xã Na Mèo 2026</h2>
+                        <p class="text-xs text-slate-500 mt-1">Hệ thống theo dõi trực tiếp các chương trình hành động cốt lõi của địa phương gửi trực tiếp cấp Tỉnh</p>
+                    </div>
+                    <button onclick="openAddOkrModal()" class="px-4 py-2 bg-primary-600 hover:bg-primary-700 text-white text-xs font-bold rounded-lg shadow-sm transition flex items-center gap-1.5">
+                        <i class="fa-solid fa-plus"></i> Thêm mục tiêu OKR mới
+                    </button>
+                </div>
+
+                <!-- Interactive Task List / OKR Grid -->
+                <div id="okr-list" class="space-y-6">
+                    <!-- Dynamic Items will be rendered here by JS -->
+                </div>
+            </div>
+        </section>
+
+        <!-- ================= TAB: LEGAL DOCUMENTS ================= -->
+        <section id="content-legal" class="tab-content hidden space-y-6">
+            <div class="grid grid-cols-1 lg:grid-cols-4 gap-6">
+                <!-- Quick Document List (Left) -->
+                <div class="bg-white p-5 rounded-xl shadow-sm border border-slate-200 space-y-4">
+                    <h3 class="font-bold text-slate-800 text-sm border-b border-slate-100 pb-2">Danh mục văn bản liên quan</h3>
+                    <div class="space-y-1">
+                        <button id="btn-doc-qd1053" onclick="showLegalDoc('qd1053')" class="doc-link-btn w-full text-left px-3 py-2 rounded text-xs font-semibold bg-primary-50 text-primary-700 border border-primary-100 transition block">
+                            QĐ 1053-QĐ/TU (Tỉnh ủy)
+                        </button>
+                        <button id="btn-doc-qd695" onclick="showLegalDoc('qd695')" class="doc-link-btn w-full text-left px-3 py-2 rounded text-xs font-semibold text-slate-600 hover:bg-slate-50 transition block">
+                            QĐ 695 / CV 115 (Sở NN&MT Tỉnh)
+                        </button>
+                        <button id="btn-doc-qd18" onclick="showLegalDoc('qd18')" class="doc-link-btn w-full text-left px-3 py-2 rounded text-xs font-semibold text-slate-600 hover:bg-slate-50 transition block">
+                            KH 18-KH/ĐU (Phát triển Đảng viên)
+                        </button>
+                        <button id="btn-doc-qd57" onclick="showLegalDoc('qd57')" class="doc-link-btn w-full text-left px-3 py-2 rounded text-xs font-semibold text-slate-600 hover:bg-slate-50 transition block">
+                            NQ 57-NQ/TW (Chuyển đổi số)
+                        </button>
+                        <button id="btn-doc-qd515" onclick="showLegalDoc('qd515')" class="doc-link-btn w-full text-left px-3 py-2 rounded text-xs font-semibold text-slate-600 hover:bg-slate-50 transition block">
+                            KH 101 & Đề án 515 (Đất đai)
+                        </button>
+                        <button id="btn-doc-qd2cap" onclick="showLegalDoc('qd2cap')" class="doc-link-btn w-full text-left px-3 py-2 rounded text-xs font-semibold text-slate-600 hover:bg-slate-50 transition block">
+                            KHTU 49 & CV 510 (Chính quyền 2 cấp)
+                        </button>
+                        <button id="btn-doc-qd03" onclick="showLegalDoc('qd03')" class="doc-link-btn w-full text-left px-3 py-2 rounded text-xs font-semibold text-slate-600 hover:bg-slate-50 transition block">
+                            QĐ 03-QĐ/ĐU & KH 32 (Quy hoạch)
+                        </button>
+                        <button id="btn-doc-kh48" onclick="showLegalDoc('kh48')" class="doc-link-btn w-full text-left px-3 py-2 rounded text-xs font-semibold text-slate-600 hover:bg-slate-50 transition block">
+                            Kế hoạch 48-KH/TU (Tỉnh ủy)
+                        </button>
+                        <button id="btn-doc-qd02" onclick="showLegalDoc('qd02')" class="doc-link-btn w-full text-left px-3 py-2 rounded text-xs font-semibold text-slate-600 hover:bg-slate-50 transition block">
+                            Quy định 02-QĐ/ĐU (Đảng ủy)
+                        </button>
+                        <button id="btn-doc-hd06" onclick="showLegalDoc('hd06')" class="doc-link-btn w-full text-left px-3 py-2 rounded text-xs font-semibold text-slate-600 hover:bg-slate-50 transition block">
+                            Hướng dẫn 06-HD/ĐU (Đảng ủy)
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Document Content Viewer (Right) -->
+                <div class="bg-white p-6 rounded-xl shadow-sm border border-slate-200 lg:col-span-3">
+                    <div id="legal-content-container">
+                        <!-- Loaded by JS -->
+                    </div>
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- Footer -->
+    <footer class="bg-slate-900 text-slate-400 text-xs py-8 mt-12 border-t border-slate-800">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 text-center space-y-2">
+            <p class="font-bold text-slate-300">© 2026 Đảng ủy - HĐND - UBND - Ủy ban MTTQ Xã Na Mèo, tỉnh Thanh Hóa.</p>
+            <p>Hệ thống phần mềm được thiết lập theo quy định chuẩn đánh giá cán bộ, công chức kết hợp đo lường OKR/KPI cấp tỉnh.</p>
+            <p class="text-slate-500">Hỗ trợ kỹ thuật bởi Chuyên viên chuyển đổi số xã Na Mèo | Phiên bản 2.5-Stable</p>
+        </div>
+    </footer>
+
+    <!-- ADD OKR MODAL -->
+    <div id="add-okr-modal" class="fixed inset-0 bg-slate-900/60 z-50 flex items-center justify-center p-4 hidden">
+        <div class="bg-white rounded-xl shadow-xl border border-slate-200 max-w-md w-full p-6 space-y-4">
+            <div class="flex justify-between items-center border-b border-slate-100 pb-3">
+                <h3 class="font-black text-slate-900 text-sm uppercase">Thêm mục tiêu OKR mới</h3>
+                <button onclick="closeAddOkrModal()" class="text-slate-400 hover:text-slate-600"><i class="fa-solid fa-xmark text-lg"></i></button>
+            </div>
+            <div class="space-y-3">
+                <div>
+                    <label class="block text-xs font-bold text-slate-600 uppercase mb-1">Tên mục tiêu lớn (Objective)</label>
+                    <input type="text" id="new-okr-title" placeholder="VD: Nâng cao năng lực ứng phó cứu hộ thiên tai" class="w-full px-3 py-1.5 text-sm rounded border border-slate-300 focus:outline-none focus:border-primary-500">
+                </div>
+                <div>
+                    <label class="block text-xs font-bold text-slate-600 uppercase mb-1">Mã Kế hoạch / Chỉ đạo liên quan</label>
+                    <input type="text" id="new-okr-plan" placeholder="VD: Kế hoạch 33-KH/ĐU" class="w-full px-3 py-1.5 text-sm rounded border border-slate-300 focus:outline-none focus:border-primary-500">
+                </div>
+                <div>
+                    <label class="block text-xs font-bold text-slate-600 uppercase mb-1">Kết quả Then chốt 1 (Key Result 1)</label>
+                    <input type="text" id="new-okr-kr1" placeholder="VD: Thành lập tổ PCCC cơ động tại 9/9 bản" class="w-full px-3 py-1.5 text-sm rounded border border-slate-300 focus:outline-none focus:border-primary-500">
+                </div>
+                <div>
+                    <label class="block text-xs font-bold text-slate-600 uppercase mb-1">Kết quả Then chốt 2 (Key Result 2)</label>
+                    <input type="text" id="new-okr-kr2" placeholder="VD: Tổ chức tập huấn phòng chống bão cho 100% cán bộ" class="w-full px-3 py-1.5 text-sm rounded border border-slate-300 focus:outline-none focus:border-primary-500">
+                </div>
+                <div>
+                    <label class="block text-xs font-bold text-slate-600 uppercase mb-1">Tiến độ ban đầu (%)</label>
+                    <input type="number" id="new-okr-progress" value="0" max="100" min="0" class="w-full px-3 py-1.5 text-sm rounded border border-slate-300 focus:outline-none focus:border-primary-500">
+                </div>
+            </div>
+            <div class="flex gap-2 justify-end pt-2 border-t border-slate-100">
+                <button onclick="closeAddOkrModal()" class="px-4 py-2 border border-slate-300 text-slate-600 text-xs font-bold rounded-lg hover:bg-slate-50 transition">Hủy bỏ</button>
+                <button onclick="saveNewOkr()" class="px-4 py-2 bg-primary-600 hover:bg-primary-700 text-white text-xs font-bold rounded-lg shadow-sm transition">Xác nhận Lưu</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- GEMINI AI RESPONSE MODAL -->
+    <div id="ai-modal" class="fixed inset-0 bg-slate-900/70 z-50 flex items-center justify-center p-4 hidden">
+        <div class="bg-white rounded-xl shadow-2xl border border-slate-200 max-w-2xl w-full p-6 space-y-4 flex flex-col max-h-[85vh]">
+            <div class="flex justify-between items-center border-b border-slate-100 pb-3 shrink-0">
+                <h3 id="ai-modal-title" class="font-black text-slate-900 text-sm uppercase flex items-center gap-2 text-violet-750">
+                    <i class="fa-solid fa-wand-magic-sparkles text-violet-600"></i>
+                    <span>Trợ lý Trí tuệ Nhân tạo Gemini AI</span>
+                </h3>
+                <button onclick="closeAiModal()" class="text-slate-400 hover:text-slate-600"><i class="fa-solid fa-xmark text-lg"></i></button>
+            </div>
+            <!-- Loading Indicator -->
+            <div id="ai-loading" class="flex flex-col items-center justify-center py-12 space-y-3">
+                <i class="fa-solid fa-spinner text-4xl text-violet-600 animate-spin"></i>
+                <p class="text-xs text-slate-500 font-semibold animate-pulse">Gemini AI đang liên kết văn bản của Tỉnh và biên soạn hỏa tốc...</p>
+            </div>
+            <!-- Response Content Container -->
+            <div id="ai-content-container" class="overflow-y-auto space-y-3 text-sm text-slate-700 leading-relaxed pr-2 hidden flex-grow">
+                <div id="ai-response-text" class="whitespace-pre-line bg-slate-50 border border-slate-100 p-4 rounded-lg font-mono text-xs md:text-sm"></div>
+            </div>
+            <!-- Action buttons -->
+            <div class="flex gap-2 justify-end pt-3 border-t border-slate-100 shrink-0">
+                <button id="ai-copy-btn" onclick="copyAiOutput()" class="px-4 py-2 border border-slate-300 text-slate-700 text-xs font-bold rounded-lg hover:bg-slate-50 transition flex items-center gap-1.5">
+                    <i class="fa-solid fa-copy"></i> Sao chép văn bản
+                </button>
+                <button id="ai-apply-btn" onclick="applyAiOkrToSystem()" class="px-4 py-2 bg-violet-600 hover:bg-violet-700 text-white text-xs font-bold rounded-lg shadow-sm transition flex items-center gap-1.5 hidden">
+                    <i class="fa-solid fa-file-import"></i> Nạp trực tiếp vào OKR Xã
+                </button>
+                <button onclick="closeAiModal()" class="px-4 py-2 bg-slate-800 hover:bg-slate-900 text-white text-xs font-bold rounded-lg transition">Đóng lại</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- SCRIPT LOGIC -->
+    <script>
+        // Declarations of global variables first to resolve ReferenceError
+        var staffList = [
+            // Khối Đảng, MTTQ, Đoàn thể (18 người)
+            { id: 1, name: "Hà Thị Tuyến", role: "Bí thư Đảng ủy, Chủ tịch HĐND xã", unit: "Đảng ủy - HĐND xã Na Mèo", block: "dang_doanthe", code: "pbt", kpiQ1: "98.5", classQ1: "Hoàn thành Xuất sắc", aScore: [7.5, 7.5, 7.5, 7.5], bScore: [30, 24.5, 14.5] },
+            { id: 2, name: "Phạm Đức Lương", role: "Phó Bí thư Thường trực Đảng ủy xã", unit: "Đảng ủy xã Na Mèo", block: "dang_doanthe", code: "pbt", kpiQ1: "97.2", classQ1: "Hoàn thành Xuất sắc", aScore: [7.5, 7.5, 7.5, 7.5], bScore: [29, 24.2, 14] },
+            { id: 3, name: "Mai Thị Thùy Dung", role: "Ủy viên BTV ĐU, Trưởng Ban Xây dựng Đảng xã", unit: "Ban Xây dựng Đảng xã Na Mèo", block: "dang_doanthe", code: "xaydungdang", kpiQ1: "95.0", classQ1: "Hoàn thành Xuất sắc", aScore: [7.5, 7.5, 7.5, 7.5], bScore: [28, 23.5, 14] },
+            { id: 4, name: "Phạm Văn Thuật", role: "Ủy viên BTV ĐU, CN. UBKT Đảng xã", unit: "Ủy ban Kiểm tra Đảng ủy xã", block: "dang_doanthe", code: "ubkt", kpiQ1: "94.8", classQ1: "Hoàn thành Xuất sắc", aScore: [7.5, 7.5, 7.5, 7.5], bScore: [28, 23.8, 14] },
+            { id: 5, name: "Phạm Anh Tuyến", role: "Đảng ủy viên, Chánh Văn phòng Đảng ủy xã", unit: "Văn phòng Đảng ủy xã Na Mèo", block: "dang_doanthe", code: "coyeu", kpiQ1: "93.5", classQ1: "Hoàn thành Xuất sắc", aScore: [7.5, 7.5, 7.5, 7.5], bScore: [27.5, 23, 13.5] },
+            { id: 6, name: "Đàm Cảnh Biển", role: "Phó Chánh Văn phòng Đảng ủy xã", unit: "Văn phòng Đảng ủy xã Na Mèo", block: "dang_doanthe", code: "coyeu", kpiQ1: "92.0", classQ1: "Hoàn thành Xuất sắc", aScore: [7.5, 7.5, 7.5, 7.5], bScore: [27, 22.5, 13] },
+            { id: 7, name: "Lê Vũ Thành", role: "Kế toán Đảng ủy xã", unit: "Văn phòng Đảng ủy xã Na Mèo", block: "dang_doanthe", code: "ketoan", kpiQ1: "91.8", classQ1: "Hoàn thành Xuất sắc", aScore: [7.5, 7.5, 7.5, 7.5], bScore: [27.2, 22.8, 13.2] },
+            { id: 8, name: "Trịnh Văn Hân", role: "Văn thư Đảng ủy xã", unit: "Văn phòng Đảng ủy xã Na Mèo", block: "dang_doanthe", code: "coyeu", kpiQ1: "88.5", classQ1: "Hoàn thành Tốt", aScore: [7.5, 7.5, 7.5, 7.5], bScore: [26, 21.5, 12] },
+            { id: 9, name: "Lê Văn Hùng", role: "Lái xe cơ quan Đảng ủy", unit: "Văn phòng Đảng ủy xã Na Mèo", block: "dang_doanthe", code: "coyeu", kpiQ1: "85.0", classQ1: "Hoàn thành Tốt", aScore: [7.3, 7.4, 7.4, 7.4], bScore: [25, 20.5, 11.5] },
+            { id: 10, name: "Nguyễn Thị Hòa", role: "Phó Ban Xây dựng Đảng xã", unit: "Ban Xây dựng Đảng xã Na Mèo", block: "dang_doanthe", code: "xaydungdang", kpiQ1: "93.0", classQ1: "Hoàn thành Xuất sắc", aScore: [7.5, 7.5, 7.5, 7.5], bScore: [27.5, 22.5, 13.5] },
+            { id: 11, name: "Nguyễn Bá Hải", role: "Chuyên viên Ban Xây dựng Đảng", unit: "Ban Xây dựng Đảng xã Na Mèo", block: "dang_doanthe", code: "xaydungdang", kpiQ1: "89.2", classQ1: "Hoàn thành Tốt", aScore: [7.5, 7.5, 7.5, 7.5], bScore: [26, 21.2, 13] },
+            { id: 12, name: "Lương Văn Tuấn", role: "UVBCH - Phó CN UBKT xã", unit: "Ủy ban Kiểm tra Đảng ủy xã", block: "dang_doanthe", code: "ubkt", kpiQ1: "91.5", classQ1: "Hoàn thành Xuất sắc", aScore: [7.5, 7.5, 7.5, 7.5], bScore: [27, 22.5, 13.5] },
+            { id: 13, name: "Lương Văn Nhạn", role: "Đảng ủy viên, Ủy viên UBKT xã", unit: "Ủy ban Kiểm tra Đảng ủy xã", block: "dang_doanthe", code: "ubkt", kpiQ1: "86.4", classQ1: "Hoàn thành Tốt", aScore: [7.5, 7.5, 7.5, 7.5], bScore: [25, 21, 11.4] },
+            { id: 14, name: "Lương Văn Huân", role: "Ủy viên BTV ĐU - CT. MTTQ VN xã", unit: "Ủy ban MTTQ Việt Nam xã Na Mèo", block: "dang_doanthe", code: "mttq", kpiQ1: "96.5", classQ1: "Hoàn thành Xuất sắc", aScore: [7.5, 7.5, 7.5, 7.5], bScore: [29, 24, 14.5] },
+            { id: 16, name: "Hà Thị Huấn", role: "Đảng ủy viên, PCT MTTQ - Chủ tịch Hội LHPN xã", unit: "Hội LHPN xã Na Mèo", block: "dang_doanthe", code: "phunu", kpiQ1: "93.8", classQ1: "Hoàn thành Xuất sắc", aScore: [7.5, 7.5, 7.5, 7.5], bScore: [28, 23.8, 13.5] },
+            { id: 17, name: "Vi Trọng Quỳnh", role: "Đảng ủy viên, PCT MTTQ - Chủ tịch Hội Nông dân xã", unit: "Hội Nông dân xã Na Mèo", block: "dang_doanthe", code: "nongdan", kpiQ1: "92.5", classQ1: "Hoàn thành Xuất sắc", aScore: [7.5, 7.5, 7.5, 7.5], bScore: [27.5, 23, 13.5] },
+            { id: 18, name: "Hà Văn Thảo", role: "Đảng ủy viên, PCT MTTQ - Chủ tịch Hội Cựu chiến binh xã", unit: "Hội Cựu chiến binh xã Na Mèo", block: "dang_doanthe", code: "cuuchienbinh", kpiQ1: "91.0", classQ1: "Hoàn thành Xuất sắc", aScore: [7.5, 7.5, 7.5, 7.5], bScore: [27, 22.5, 13.5] },
+            { id: 19, name: "Mai Văn Lọc", role: "Chuyên viên Văn phòng MTTQ Việt Nam xã", unit: "Ủy ban MTTQ Việt Nam xã Na Mèo", block: "dang_doanthe", code: "mttq", kpiQ1: "87.5", classQ1: "Hoàn thành Tốt", aScore: [7.5, 7.5, 7.5, 7.5], bScore: [25, 21.5, 12] },
+
+            // Khối UBND và các Phòng, ban chuyên môn (25 người sau tinh giản)
+            { id: 20, name: "Lương Văn Thủy", role: "Phó Bí thư Đảng ủy, Chủ tịch UBND xã", unit: "UBND xã Na Mèo", block: "ubnd_chuyenmon", code: "lanhdao", kpiQ1: "98.0", classQ1: "Hoàn thành Xuất sắc", aScore: [7.5, 7.5, 7.5, 7.5], bScore: [29.5, 24.5, 14.5] },
+            { id: 21, name: "Lê Văn Thơ", role: "Ủy viên BTV ĐU, Phó CT UBND xã", unit: "UBND xã Na Mèo", block: "ubnd_chuyenmon", code: "lanhdao", kpiQ1: "95.4", classQ1: "Hoàn thành Xuất sắc", aScore: [7.5, 7.5, 7.5, 7.5], bScore: [28.4, 23.5, 14] },
+            { id: 22, name: "Ngân Phúc Hậu", role: "Đảng ủy viên, Phó CT UBND xã", unit: "UBND xã Na Mèo", block: "ubnd_chuyenmon", code: "lanhdao", kpiQ1: "94.0", classQ1: "Hoàn thành Xuất sắc", aScore: [7.5, 7.5, 7.5, 7.5], bScore: [28, 23, 14] },
+            { id: 23, name: "Vi Lệ Thủy", role: "Đảng ủy viên, Phó CT HĐND xã", unit: "HĐND xã Na Mèo", block: "ubnd_chuyenmon", code: "lanhdao", kpiQ1: "93.5", classQ1: "Hoàn thành Xuất sắc", aScore: [7.5, 7.5, 7.5, 7.5], bScore: [27.5, 23, 13.5] },
+            { id: 24, name: "Phạm Văn Đức", role: "Đảng ủy viên, Phó Trưởng ban KT - NS xã", unit: "HĐND xã Na Mèo", block: "ubnd_chuyenmon", code: "lanhdao", kpiQ1: "89.0", classQ1: "Hoàn thành Tốt", aScore: [7.5, 7.5, 7.5, 7.5], bScore: [26, 21.5, 12.5] },
+            { id: 25, name: "Lò Văn Đính", role: "Đảng ủy viên, Chánh Văn phòng HĐND và UBND xã", unit: "Văn phòng UBND xã Na Mèo", block: "ubnd_chuyenmon", code: "cds", kpiQ1: "92.5", classQ1: "Hoàn thành Xuất sắc", aScore: [7.5, 7.5, 7.5, 7.5], bScore: [27.5, 22.5, 13.5] },
+            { id: 26, name: "Vi Thị Dinh", role: "Chuyên viên Văn phòng HĐND và UBND xã", unit: "Văn phòng UBND xã Na Mèo", block: "ubnd_chuyenmon", code: "cds", kpiQ1: "88.0", classQ1: "Hoàn thành Tốt", aScore: [7.5, 7.5, 7.5, 7.5], bScore: [25.5, 21.5, 12] },
+            { id: 27, name: "Lê Văn Thuấn", role: "Chuyên viên Văn phòng HĐND và UBND xã", unit: "Văn phòng UBND xã Na Mèo", block: "ubnd_chuyenmon", code: "cds", kpiQ1: "87.5", classQ1: "Hoàn thành Tốt", aScore: [7.5, 7.5, 7.5, 7.5], bScore: [25, 21.5, 12] },
+            { id: 28, name: "Lê Thị Gái", role: "Nhân viên Văn phòng HĐND và UBND xã", unit: "Văn phòng UBND xã Na Mèo", block: "ubnd_chuyenmon", code: "cds", kpiQ1: "84.2", classQ1: "Hoàn thành Tốt", aScore: [7.4, 7.4, 7.4, 7.4], bScore: [24, 21, 11.2] },
+            { id: 29, name: "Hà Văn Thống", role: "Đảng ủy viên, Trưởng phòng Kinh tế xã", unit: "Bộ phận một cửa xã Na Mèo", block: "ubnd_chuyenmon", code: "diachinh", kpiQ1: "95.1", classQ1: "Hoàn thành Xuất sắc", aScore: [7.5, 7.5, 7.5, 7.5], bScore: [28.5, 24, 13.6] },
+            { id: 31, name: "Hà Thị Thương", role: "Chuyên viên phòng Kinh tế xã", unit: "Bộ phận một cửa xã Na Mèo", block: "ubnd_chuyenmon", code: "diachinh", kpiQ1: "88.2", classQ1: "Hoàn thành Tốt", aScore: [7.5, 7.5, 7.5, 7.5], bScore: [26, 21.2, 12] },
+            { id: 32, name: "Cao Thị Hoàng Nhung", role: "Chuyên viên phòng Kinh tế xã", unit: "Bộ phận một cửa xã Na Mèo", block: "ubnd_chuyenmon", code: "diachinh", kpiQ1: "89.0", classQ1: "Hoàn thành Tốt", aScore: [7.5, 7.5, 7.5, 7.5], bScore: [26, 21.5, 12.5] },
+            { id: 33, name: "Vi Văn Nhuận", role: "Trưởng phòng Văn hóa - Xã hội xã", unit: "Bộ phận một cửa xã Na Mèo", block: "ubnd_chuyenmon", code: "tuphap", kpiQ1: "93.0", classQ1: "Hoàn thành Xuất sắc", aScore: [7.5, 7.5, 7.5, 7.5], bScore: [27.5, 22.5, 13.5] },
+            { id: 34, name: "Hoàng Văn Vinh", role: "Phó Trưởng phòng Văn hóa - Xã hội xã", unit: "Bộ phận một cửa xã Na Mèo", block: "ubnd_chuyenmon", code: "tuphap", kpiQ1: "90.2", classQ1: "Hoàn thành Xuất sắc", aScore: [7.5, 7.5, 7.5, 7.5], bScore: [27, 21.7, 13] },
+            { id: 35, name: "Thao Văn Dính", role: "Chuyên viên phòng Văn hóa - Xã hội", unit: "Bộ phận một cửa xã Na Mèo", block: "ubnd_chuyenmon", code: "tuphap", kpiQ1: "86.5", classQ1: "Hoàn thành Tốt", aScore: [7.5, 7.5, 7.5, 7.5], bScore: [25, 21, 11.5] },
+            { id: 36, name: "Cao Ngọc Phiên", role: "Chuyên viên phòng Văn hóa - Xã hội", unit: "Bộ phận một cửa xã Na Mèo", block: "ubnd_chuyenmon", code: "tuphap", kpiQ1: "87.0", classQ1: "Hoàn thành Tốt", aScore: [7.5, 7.5, 7.5, 7.5], bScore: [25, 21.5, 11.5] },
+            { id: 37, name: "Phạm Bá Dũng", role: "Chuyên viên phòng Văn hóa - Xã hội", unit: "Bộ phận một cửa xã Na Mèo", block: "ubnd_chuyenmon", code: "tuphap", kpiQ1: "85.8", classQ1: "Hoàn thành Tốt", aScore: [7.5, 7.5, 7.5, 7.5], bScore: [24.5, 21, 11.3] },
+            { id: 38, name: "Đào Văn Dương", role: "Đảng ủy viên, PGĐ Trung tâm phục vụ HCC xã", unit: "Trung tâm phục vụ hành chính công xã", block: "ubnd_chuyenmon", code: "tuphap", kpiQ1: "94.5", classQ1: "Hoàn thành Xuất sắc", aScore: [7.5, 7.5, 7.5, 7.5], bScore: [28.5, 23, 13.5] },
+            { id: 39, name: "Hoàng Văn Vân", role: "Chuyên viên Trung tâm phục vụ HCC xã", unit: "Trung tâm phục vụ hành chính công xã", block: "ubnd_chuyenmon", code: "tuphap", kpiQ1: "89.5", classQ1: "Hoàn thành Tốt", aScore: [7.5, 7.5, 7.5, 7.5], bScore: [26, 21.5, 12.5] },
+            { id: 40, name: "Vi Văn Luân", role: "Chuyên viên Trung tâm phục vụ HCC xã", unit: "Trung tâm phục vụ hành chính công xã", block: "ubnd_chuyenmon", code: "tuphap", kpiQ1: "88.0", classQ1: "Hoàn thành Tốt", aScore: [7.5, 7.5, 7.5, 7.5], bScore: [25.5, 21.5, 12] },
+            { id: 41, name: "Mai Đăng Kiên", role: "Ủy viên BTV, Chỉ huy trưởng Ban CHQS xã", unit: "Ban Chỉ huy Quân sự xã Na Mèo", block: "ubnd_chuyenmon", code: "quan_su", kpiQ1: "96.0", classQ1: "Hoàn thành Xuất sắc", aScore: [7.5, 7.5, 7.5, 7.5], bScore: [28.5, 23.5, 14] },
+            { id: 43, name: "Phạm Bá Thống", role: "Chuyên viên Trung tâm cung ứng DVC xã", unit: "Trung tâm cung ứng dịch vụ công xã", block: "ubnd_chuyenmon", code: "tuphap", kpiQ1: "87.2", classQ1: "Hoàn thành Tốt", aScore: [7.5, 7.5, 7.5, 7.5], bScore: [25, 21.2, 12] },
+            { id: 44, name: "Vi Thanh Xuyến", role: "Chuyên viên Trung tâm cung ứng DVC xã", unit: "Trung tâm cung ứng dịch vụ công xã", block: "ubnd_chuyenmon", code: "tuphap", kpiQ1: "88.5", classQ1: "Hoàn thành Tốt", aScore: [7.5, 7.5, 7.5, 7.5], bScore: [25.5, 21.5, 12.5] },
+            { id: 45, name: "Vi Văn Anh", role: "Chuyên viên Trung tâm cung ứng DVC xã", unit: "Trung tâm cung ứng dịch vụ công xã", block: "ubnd_chuyenmon", code: "tuphap", kpiQ1: "86.8", classQ1: "Hoàn thành Tốt", aScore: [7.5, 7.5, 7.5, 7.5], bScore: [25, 21, 11.8] },
+            { id: 15, name: "Ngân Văn Nghĩa", role: "Đảng ủy viên - Phó Ban Văn hóa - xã hội xã", unit: "Ban Văn hóa - Xã hội xã Na Mèo", block: "ubnd_chuyenmon", code: "phovanhoa", kpiQ1: "94.2", classQ1: "Hoàn thành Xuất sắc", aScore: [7.5, 7.5, 7.5, 7.5], bScore: [28, 23.5, 13.8] }
+        ];
+
+        var okrData = [
+            {
+                id: 1,
+                title: "Thúc đẩy Chuyển đổi số toàn diện & Xây dựng Thôn thông minh",
+                plan: "Kế hoạch số 36-KH/ĐU",
+                progress: 80,
+                status: "Đang thực hiện",
+                statusColor: "blue",
+                krs: [
+                    { name: "Hoàn thành mô hình thí điểm 'Thôn thông minh' kiểu mẫu tại bản Na Mèo", target: "100%", current: "80%" },
+                    { name: "Phủ sóng mạng internet cáp quang tốc độ cao cho các bản lõm sóng biên giới", target: "9/9 bản", current: "7 bản" },
+                    { name: "Tuyên truyền kích hoạt tài khoản định danh điện tử VNeID mức độ 2 đạt tỷ lệ", target: "100%", current: "95%" }
+                ]
+            },
+            {
+                id: 2,
+                title: "Thực hiện và Sơ kết mô hình chính quyền địa phương 2 cấp",
+                plan: "Kế hoạch số 38-KH/ĐU",
+                progress: 40,
+                status: "Đang thực hiện",
+                statusColor: "blue",
+                krs: [
+                    { name: "Tổ chức Hội nghị Sơ kết 01 năm hoạt động mô hình chính quyền địa phương 2 cấp (không trung gian)", target: "Trước 11/2026", current: "Đang soạn báo cáo trình trực tiếp Tỉnh" },
+                    { name: "Xây dựng dự thảo Đề án nâng cấp công vụ cấp xã theo mô hình mới", target: "Đạt chuẩn 100%", current: "40%" }
+                ]
+            },
+            {
+                id: 3,
+                title: "Thực hiện chỉ tiêu phát triển lâm nghiệp và báo cáo môi trường biên giới",
+                plan: "QĐ 695 / CV 115/SNNMT",
+                progress: 65,
+                status: "Đang thực hiện",
+                statusColor: "blue",
+                krs: [
+                    { name: "Hoàn thành và vượt chỉ tiêu trồng luồng, quế, nông lâm sinh bền vững", target: "100% chỉ tiêu", current: "65%" },
+                    { name: "Gửi báo cáo định kỳ tháng, quý đúng hạn trước ngày 15 trực tiếp về Sở NN&MT Tỉnh", target: "Đúng hạn 100%", current: "Đạt tốt" },
+                    { name: "Nộp báo cáo 6 tháng trước ngày 03/06 và báo cáo năm trước ngày 05/12 về cấp Tỉnh", target: "Đầy đủ 100%", current: "6 tháng đã nộp" }
+                ]
+            },
+            {
+                id: 4,
+                title: "Chiến dịch làm sạch dữ liệu đất đai bám sát Kế hoạch 101 & Đề án 515",
+                plan: "Kế hoạch số 70/KH-UBND",
+                progress: 89,
+                status: "Đang thực hiện",
+                statusColor: "blue",
+                krs: [
+                    { name: "Làm sạch thửa đất ở Nhóm 1 và Nhóm 2 trên hệ thống VNPT iLIS (Đạt chỉ tiêu)", target: "Tối thiểu 80%", current: "89.69%" },
+                    { name: "Thu thập hồ sơ quét Giấy chứng nhận quyền sử dụng đất còn thiếu từ các bản", target: "100% hồ sơ", current: "90%" },
+                    { name: "Cập nhật, xử lý dữ liệu các dự án có sử dụng đất chậm tiến độ (CV 3950)", target: "100% rà soát", current: "Hoàn thành rà soát" }
+                ]
+            },
+            {
+                id: 5,
+                title: "Công tác bồi dưỡng, tạo nguồn và phát triển đảng viên mới nhiệm kỳ 2025-2030",
+                plan: "Kế hoạch số 18-KH/ĐU",
+                progress: 50,
+                status: "Đang thực hiện",
+                statusColor: "blue",
+                krs: [
+                    { name: "Kết nạp đảng viên mới hằng năm đạt tỷ lệ từ 3% đến 4% trên tổng số đảng viên", target: "3% - 4% hằng năm", current: "3.2% đạt" },
+                    { name: "Bồi dưỡng quần chúng ưu tú tạo nguồn phát triển đảng tại 9/9 chi bộ bản vùng biên", target: "100% chi bộ có nguồn", current: "8/9 chi bộ đạt" },
+                    { name: "Ban Xây dựng Đảng chủ trì, phối hợp rà soát đánh giá định kỳ hàng quý, 6 tháng và năm", target: "Đầy đủ, đúng tiến độ", current: "6 tháng hoàn tất" }
+                ]
+            },
+            {
+                id: 6,
+                title: "Cuộc vận động Gia đình 5 không, 3 sạch gắn với bảo vệ môi trường",
+                plan: "Chỉ tiêu Hội LHPN xã 2026",
+                progress: 70,
+                status: "Đang thực hiện",
+                statusColor: "blue",
+                krs: [
+                    { name: "Tập huấn hướng dẫn phân loại rác thải tại nguồn cho hội viên các bản biên giới", target: "9/9 bản", current: "6/9 bản" },
+                    { name: "Hỗ trợ phụ nữ có hoàn cảnh khó khăn vay vốn ưu đãi, tạo sinh kế thoát nghèo", target: "Giúp đỡ 2 hộ", current: "2 hộ hoàn thành" }
+                ]
+            },
+            {
+                id: 7,
+                title: "Tổ chức chiến dịch Thanh niên biên giới tình nguyện & Cảm hóa thanh niên chậm tiến",
+                plan: "Chỉ tiêu Đoàn Thanh niên",
+                progress: 100,
+                status: "Hoàn thành",
+                statusColor: "emerald",
+                krs: [
+                    { name: "Phối hợp Hội CCB cảm hóa, giáo dục thành công thanh niên chậm tiến (Đề án 3320)", target: "80% thành công", current: "85% thành công" },
+                    { name: "Hoàn thành tổ chức Đại hội đại biểu Hội LHTN xã khóa V nhiệm kỳ 2026-2029", target: "Trước 05/2026", current: "Đã hoàn thành" }
+                ]
+            },
+            {
+                id: 8,
+                title: "Bảo đảm An ninh mạng, Bảo mật dữ liệu & Vận hành mạng Cơ yếu",
+                plan: "Kế hoạch số 39-KH/ĐU",
+                progress: 100,
+                status: "Hoàn thành",
+                statusColor: "emerald",
+                krs: [
+                    { name: "Cài đặt phần mềm diệt virus bản quyền và bảo mật dữ liệu cho 100% thiết bị", target: "100% thiết bị", current: "100% thiết bị" },
+                    { name: "Bảo dưỡng trang thiết bị kỹ thuật mật mã cơ yếu, không để lộ lọt thông tin", target: "100% an toàn", current: "100% an toàn" }
+                ]
+            },
+            {
+                id: 9,
+                title: "Tổ chức công tác Phòng chống thiên tai & PCCC cứu hộ cứu nạn",
+                plan: "Kế hoạch số 33-KH/ĐU",
+                progress: 92,
+                status: "Hoàn thành",
+                statusColor: "emerald",
+                krs: [
+                    { name: "Ban hành Quyết định phê duyệt Phương án ứng phó thiên tai năm 2026 của xã", target: "Hoàn thành", current: "Đã ban hành" },
+                    { name: "Thành lập và diễn tập phương án tổ chức '4 tại chỗ' tại các bản trọng điểm lũ quét", target: "9/9 bản", current: "8/9 bản" }
+                ]
+            }
+        ];
+
+        var progressChartInstance = null;
+        var pendingGeneratedOkr = null;
+
+        // Custom Notification toast function
+        function showToast(message, type) {
+            if (type === undefined) type = "success";
+            var container = document.getElementById('toast-container');
+            if (!container) return;
+            var toast = document.createElement('div');
+            toast.className = `p-4 rounded-lg shadow-lg border text-xs font-semibold flex items-center gap-2 transform translate-y-2 opacity-0 transition-all duration-300 pointer-events-auto bg-white ${
+                type === 'success' ? 'border-emerald-200 text-emerald-800 bg-emerald-50' : 
+                type === 'error' ? 'border-rose-200 text-rose-800 bg-rose-50' : 'border-amber-200 text-amber-800 bg-amber-50'
+            }`;
+            
+            var icon = type === 'success' ? '<i class="fa-solid fa-circle-check text-emerald-500"></i>' : 
+                         type === 'error' ? '<i class="fa-solid fa-circle-xmark text-rose-500"></i>' : '<i class="fa-solid fa-triangle-exclamation text-amber-500"></i>';
+            
+            toast.innerHTML = `${icon} <span>${message}</span>`;
+            container.appendChild(toast);
+            
+            // animate in
+            setTimeout(function() {
+                toast.classList.remove('translate-y-2', 'opacity-0');
+            }, 50);
+
+            // remove after 3s
+            setTimeout(function() {
+                toast.classList.add('opacity-0', 'translate-y-2');
+                setTimeout(function() {
+                    toast.remove();
+                }, 300);
+            }, 3000);
+        }
+
+        // Tab Switcher
+        function switchTab(tabId) {
+            // Hide all contents
+            document.querySelectorAll('.tab-content').forEach(function(el) { el.classList.add('hidden'); });
+            document.querySelectorAll('.tab-content').forEach(function(el) { el.classList.remove('block'); });
+            
+            // Remove active classes from tab buttons
+            document.querySelectorAll('.tab-btn').forEach(function(btn) {
+                btn.classList.remove('border-yellow-500', 'text-yellow-400');
+                btn.classList.add('border-transparent', 'text-slate-300');
+            });
+
+            // Show target content
+            var targetContent = document.getElementById(`content-${tabId}`);
+            if (targetContent) {
+                targetContent.classList.remove('hidden');
+                targetContent.classList.add('block');
+            }
+
+            // Set current tab active
+            var activeBtn = document.getElementById(`tab-${tabId}`);
+            if (activeBtn) {
+                activeBtn.classList.remove('border-transparent', 'text-slate-300');
+                activeBtn.classList.add('border-yellow-500', 'text-yellow-400');
+                showToast(`Đã chuyển sang tab: ${activeBtn.innerText.trim()}`, "info");
+            }
+
+            // Re-render chart if going to overview tab
+            if (tabId === 'overview') {
+                setTimeout(initChart, 100);
+            }
+        }
+
+        // Initialize and Update Chart
+        function initChart() {
+            var ctx = document.getElementById('progressChart');
+            if (!ctx) return;
+
+            var labels = okrData.map(function(o) { return o.plan.split(' ')[0] || o.plan; });
+            var dataValues = okrData.map(function(o) { return o.progress; });
+
+            if (progressChartInstance) {
+                progressChartInstance.destroy();
+            }
+
+            // Generate colors dynamically based on data length to prevent grey bars
+            var backgroundColors = okrData.map(function(_, i) {
+                var colors = [
+                    'rgba(244, 63, 94, 0.85)',   // Rose-500
+                    'rgba(59, 130, 246, 0.85)',   // Blue-500
+                    'rgba(16, 185, 129, 0.85)',   // Emerald-500
+                    'rgba(245, 158, 11, 0.85)',    // Amber-500
+                    'rgba(99, 102, 241, 0.85)',   // Indigo-500
+                    'rgba(14, 116, 144, 0.85)',   // Cyan-700
+                    'rgba(139, 92, 246, 0.85)'    // Purple-500
+                ];
+                return colors[i % colors.length];
+            });
+
+            var borderColors = okrData.map(function(_, i) {
+                var colors = [
+                    'rgb(225, 29, 72)',
+                    'rgb(37, 99, 235)',
+                    'rgb(5, 150, 105)',
+                    'rgb(217, 119, 6)',
+                    'rgb(79, 70, 229)',
+                    'rgb(9, 145, 175)',
+                    'rgb(109, 40, 217)'
+                ];
+                return colors[i % colors.length];
+            });
+
+            progressChartInstance = new Chart(ctx, {
+                type: 'bar',
+                data: {
+                    labels: labels,
+                    datasets: [{
+                        label: 'Tiến độ hoàn thành OKR (%)',
+                        data: dataValues,
+                        backgroundColor: backgroundColors,
+                        borderColor: borderColors,
+                        borderWidth: 1.5,
+                        borderRadius: 6
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    scales: {
+                        y: {
+                            beginAtZero: true,
+                            max: 100,
+                            ticks: {
+                                font: { size: 10, weight: '500' }
+                            },
+                            grid: {
+                                color: '#f1f5f9'
+                            }
+                        },
+                        x: {
+                            ticks: {
+                                font: { size: 9, weight: '600' }
+                            },
+                            grid: {
+                                display: false
+                            }
+                        }
+                    },
+                    plugins: {
+                        legend: {
+                            display: false
+                        }
+                    }
+                }
+            });
+        }
+
+        // Populate Staff Select Options on Load
+        function populateStaffOptions() {
+            var selectEl = document.getElementById('eval-staff-select');
+            if (!selectEl) return;
+
+            var optGroups = selectEl.querySelectorAll('optgroup');
+            if (optGroups.length < 2) return;
+            var groupDang = optGroups[0];
+            var groupUbnd = optGroups[1];
+
+            groupDang.innerHTML = '';
+            groupUbnd.innerHTML = '';
+
+            staffList.forEach(function(staff) {
+                var opt = document.createElement('option');
+                opt.value = staff.id;
+                opt.textContent = `${staff.name} - ${staff.role}`;
+                if (staff.block === 'dang_doanthe') {
+                    groupDang.appendChild(opt);
+                } else {
+                    groupUbnd.appendChild(opt);
+                }
+            });
+        }
+
+        // Render Staff List onto Table
+        function renderStaffTable(filteredList) {
+            if (filteredList === undefined) filteredList = staffList;
+            var tbody = document.getElementById('staff-table-body');
+            if (!tbody) return;
+
+            tbody.innerHTML = '';
+            filteredList.forEach(function(staff, index) {
+                tbody.innerHTML += `
+                    <tr class="hover:bg-slate-50 transition border-b border-slate-100">
+                        <td class="p-3 font-semibold text-slate-500">${index + 1}</td>
+                        <td class="p-3 font-black text-slate-900">${staff.name}</td>
+                        <td class="p-3 text-slate-700">${staff.role}</td>
+                        <td class="p-3">
+                            <span class="px-2.5 py-0.5 rounded-full text-[10px] font-bold ${
+                                staff.block === 'dang_doanthe' ? 'bg-rose-50 text-rose-800 border border-rose-100' : 'bg-blue-50 text-blue-800 border border-blue-100'
+                            }">
+                                ${staff.block === 'dang_doanthe' ? 'Đảng - Đoàn Thể' : 'UBND - Chuyên môn'}
+                            </span>
+                        </td>
+                        <td class="p-3 text-center">
+                            <span class="font-bold text-slate-800">${staff.kpiQ1}đ</span>
+                            <span class="block text-[10px] text-emerald-600 font-semibold">${staff.classQ1}</span>
+                        </td>
+                        <td class="p-3 text-center">
+                            <button onclick="selectStaffForEvaluation(${staff.id})" class="px-3 py-1 bg-primary-600 text-white hover:bg-primary-700 font-bold text-[10px] rounded shadow-sm transition">
+                                <i class="fa-solid fa-file-signature"></i> Đánh giá
+                            </button>
+                        </td>
+                    </tr>
+                `;
+            });
+        }
+
+        // Search and Filter Staff List
+        function searchStaff() {
+            var query = document.getElementById('staff-search-input').value.toLowerCase();
+            var block = document.getElementById('staff-filter-block').value;
+
+            var filtered = staffList.filter(function(staff) {
+                var matchesQuery = staff.name.toLowerCase().includes(query) || staff.role.toLowerCase().includes(query);
+                var matchesBlock = block === 'all' || staff.block === block;
+                return matchesQuery && matchesBlock;
+            });
+
+            renderStaffTable(filtered);
+        }
+
+        // Action Trigger from Staff List directly to Self Evaluation Tab
+        function selectStaffForEvaluation(id) {
+            var selectEl = document.getElementById('eval-staff-select');
+            if (selectEl) {
+                selectEl.value = id;
+                autoFillStaffInfo();
+                switchTab('evaluate');
+            }
+        }
+
+        // Auto Fill Personal Information when a staff is selected
+        function autoFillStaffInfo() {
+            var selectEl = document.getElementById('eval-staff-select');
+            if (!selectEl) return;
+            var selectedId = parseInt(selectEl.value);
+            if (!selectedId) {
+                document.getElementById('eval-name').value = '';
+                document.getElementById('eval-title').value = '';
+                document.getElementById('eval-unit').value = '';
+                return;
+            }
+
+            var staff = staffList.find(function(s) { return s.id === selectedId; });
+            if (staff) {
+                document.getElementById('eval-name').value = staff.name;
+                document.getElementById('eval-title').value = staff.role;
+                document.getElementById('eval-unit').value = staff.unit;
+
+                // Pre-fill actual score profile or defaults
+                document.getElementById('score-a1').value = staff.aScore[0];
+                document.getElementById('score-a2').value = staff.aScore[1];
+                document.getElementById('score-a3').value = staff.aScore[2];
+                document.getElementById('score-a4').value = staff.aScore[3];
+
+                document.getElementById('score-b1').value = staff.bScore[0];
+                document.getElementById('score-b2').value = staff.bScore[1];
+                document.getElementById('score-b3').value = staff.bScore[2];
+
+                // Synchronize sliders
+                document.getElementById('slider-a1').value = staff.aScore[0];
+                document.getElementById('slider-a2').value = staff.aScore[1];
+                document.getElementById('slider-a3').value = staff.aScore[2];
+                document.getElementById('slider-a4').value = staff.aScore[3];
+
+                document.getElementById('slider-b1').value = staff.bScore[0];
+                document.getElementById('slider-b2').value = staff.bScore[1];
+                document.getElementById('slider-b3').value = staff.bScore[2];
+
+                calculateScores();
+                showToast(`Đã tải cấu trúc KPIs Quý cho đồng chí: ${staff.name}`, "success");
+            }
+        }
+
+        // Comprehensive Evaluation Calculator (Decision 1053 & Regulation 02)
+        function calculateScores() {
+            var scoreA1 = document.getElementById('score-a1');
+            var scoreA2 = document.getElementById('score-a2');
+            var scoreA3 = document.getElementById('score-a3');
+            var scoreA4 = document.getElementById('score-a4');
+            var scoreB1 = document.getElementById('score-b1');
+            var scoreB2 = document.getElementById('score-b2');
+            var scoreB3 = document.getElementById('score-b3');
+
+            // Guard rails to prevent TypeError before DOM is fully constructed
+            if (!scoreA1 || !scoreA2 || !scoreA3 || !scoreA4 || !scoreB1 || !scoreB2 || !scoreB3) return;
+
+            var a1 = parseFloat(scoreA1.value) || 0;
+            var a2 = parseFloat(scoreA2.value) || 0;
+            var a3 = parseFloat(scoreA3.value) || 0;
+            var a4 = parseFloat(scoreA4.value) || 0;
+
+            var b1 = parseFloat(scoreB1.value) || 0;
+            var b2 = parseFloat(scoreB2.value) || 0;
+            var b3 = parseFloat(scoreB3.value) || 0;
+
+            var totalA = Math.min(30, a1 + a2 + a3 + a4);
+            var totalB = Math.min(70, b1 + b2 + b3);
+            var totalScore = totalA + totalB;
+
+            var sA1 = document.getElementById('slider-a1'); if (sA1) sA1.value = a1;
+            var sA2 = document.getElementById('slider-a2'); if (sA2) sA2.value = a2;
+            var sA3 = document.getElementById('slider-a3'); if (sA3) sA3.value = a3;
+            var sA4 = document.getElementById('slider-a4'); if (sA4) sA4.value = a4;
+
+            var sB1 = document.getElementById('slider-b1'); if (sB1) sB1.value = b1;
+            var sB2 = document.getElementById('slider-b2'); if (sB2) sB2.value = b2;
+            var sB3 = document.getElementById('slider-b3'); if (sB3) sB3.value = b3;
+
+            var condExceed = document.getElementById('cond-exceed');
+            var condViolate = document.getElementById('cond-violate');
+            var isExceedTask = condExceed ? condExceed.checked : false;
+            var isViolated = condViolate ? condViolate.checked : false;
+
+            let classification = "";
+            let explanation = "";
+            let classColorClass = "";
+
+            if (isViolated) {
+                classification = "Không hoàn thành nhiệm vụ";
+                explanation = "Cán bộ có hành vi vi phạm kỷ luật của cơ quan hoặc bị áp dụng hình thức kỷ luật trong kỳ đánh giá. Theo Quy định 02-QĐ/ĐU, trường hợp này tự động xếp loại Không hoàn thành nhiệm vụ.";
+                classColorClass = "text-rose-500 font-bold";
+            } else if (totalScore >= 90) {
+                if (isExceedTask) {
+                    classification = "Hoàn thành Xuất sắc nhiệm vụ";
+                    explanation = "Đạt điểm đánh giá từ 90 điểm trở lên và đáp ứng điều kiện tiên quyết: có ít nhất 30% nhiệm vụ hoàn thành vượt mức mục tiêu, kế hoạch hoặc tiến độ đề ra.";
+                    classColorClass = "text-emerald-400 font-bold";
+                } else {
+                    classification = "Hoàn thành Tốt nhiệm vụ";
+                    explanation = "Mặc dù tổng điểm đạt mức xuất sắc (>=90 điểm), nhưng do chưa đạt điều kiện bổ sung (có ít nhất 30% nhiệm vụ vượt tiến độ), cán bộ được hạ bậc xếp loại xuống Hoàn thành Tốt nhiệm vụ theo Quy định 02-QĐ/ĐU.";
+                    classColorClass = "text-blue-400 font-bold";
+                }
+            } else if (totalScore >= 70) {
+                classification = "Hoàn thành Tốt nhiệm vụ";
+                explanation = "Tổng điểm đạt từ 70 đến dưới 90 điểm. Hoàn thành toàn diện các nhiệm vụ được giao đúng thời hạn, đảm bảo chất lượng, hiệu quả hành chính.";
+                classColorClass = "text-blue-400 font-bold";
+            } else if (totalScore >= 50) {
+                classification = "Hoàn thành nhiệm vụ";
+                explanation = "Tổng điểm đạt từ 50 đến dưới 70 điểm. Hoàn thành đa số các đầu việc chuyên môn, một số công việc chậm tiến độ nhưng không gây hậu quả ảnh hưởng xấu.";
+                classColorClass = "text-amber-400 font-bold";
+            } else {
+                classification = "Không hoàn thành nhiệm vụ";
+                explanation = "Tổng điểm đạt dưới 50 điểm hoặc tiến độ hoàn thành các chỉ tiêu OKR chuyên môn đạt hiệu quả quá thấp so với yêu cầu.";
+                classColorClass = "text-rose-500 font-bold";
+            }
+
+            var resScore = document.getElementById('res-total-score'); if (resScore) resScore.innerText = totalScore.toFixed(1);
+            var resScoreA = document.getElementById('res-score-a'); if (resScoreA) resScoreA.innerText = `${totalA.toFixed(1)} / 30đ`;
+            var resScoreB = document.getElementById('res-score-b'); if (resScoreB) resScoreB.innerText = `${totalB.toFixed(1)} / 70đ`;
+            
+            var classEl = document.getElementById('res-classification');
+            if (classEl) {
+                classEl.innerText = classification;
+                classEl.className = `text-lg font-bold block mt-1 ${classColorClass}`;
+            }
+            var resExp = document.getElementById('res-explanation'); if (resExp) resExp.innerText = explanation;
+        }
+
+        // Input Sync (Slider & Number Box)
+        function syncInputs(id) {
+            var slider = document.getElementById(`slider-${id}`);
+            var scoreBox = document.getElementById(`score-${id}`);
+            if (slider && scoreBox) {
+                scoreBox.value = slider.value;
+            }
+            calculateScores();
+        }
+
+        function syncInputsFromBox(id) {
+            var slider = document.getElementById(`slider-${id}`);
+            var scoreBox = document.getElementById(`score-${id}`);
+            if (slider && scoreBox) {
+                var val = parseFloat(scoreBox.value) || 0;
+                var maxVal = parseFloat(slider.getAttribute('max'));
+                if (val > maxVal) val = maxVal;
+                if (val < 0) val = 0;
+                scoreBox.value = val;
+                slider.value = val;
+            }
+            calculateScores();
+        }
+
+        // OKR Tracker JS Logic
+        function renderOkrs() {
+            var listContainer = document.getElementById('okr-list');
+            if (!listContainer) return;
+
+            listContainer.innerHTML = '';
+
+            okrData.forEach(function(okr) {
+                var krListHtml = '';
+                okr.krs.forEach(function(kr) {
+                    krListHtml += `
+                        <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center py-2.5 border-b border-slate-50 text-xs text-slate-700">
+                            <div class="flex items-start gap-2 max-w-xl">
+                                <i class="fa-regular fa-circle-dot mt-0.5 text-primary-500"></i>
+                                <span>${kr.name}</span>
+                            </div>
+                            <div class="flex gap-4 mt-2 sm:mt-0 font-medium shrink-0">
+                                <span>Mục tiêu: <strong class="text-slate-900">${kr.target}</strong></span>
+                                <span>Hiện tại: <strong class="text-primary-600">${kr.current}</strong></span>
+                            </div>
+                        </div>
+                    `;
+                });
+
+                listContainer.innerHTML += `
+                    <div class="border border-slate-200 rounded-xl p-5 hover:shadow-md transition bg-slate-50/50 space-y-4">
+                        <div class="flex flex-col sm:flex-row justify-between items-start gap-3">
+                            <div>
+                                <span class="bg-slate-200 text-slate-700 text-[10px] font-bold px-2 py-0.5 rounded uppercase">${okr.plan}</span>
+                                <h3 class="font-black text-slate-900 text-base mt-1.5">${okr.title}</h3>
+                            </div>
+                            <div class="flex items-center gap-2">
+                                <span class="bg-${okr.statusColor}-50 text-${okr.statusColor}-700 border border-${okr.statusColor}-100 text-[10px] font-bold px-2 py-0.5 rounded">${okr.status}</span>
+                                <button onclick="deleteOkr(${okr.id})" class="text-slate-400 hover:text-rose-600 transition text-xs"><i class="fa-solid fa-trash"></i></button>
+                            </div>
+                        </div>
+
+                        <!-- Progress Bar & Interaction -->
+                        <div class="space-y-2">
+                            <div class="flex justify-between items-center text-xs">
+                                <span class="text-slate-500 font-medium">Tiến độ tổng hợp mục tiêu</span>
+                                <span class="font-black text-slate-900">${okr.progress}%</span>
+                            </div>
+                            <div class="flex items-center gap-4">
+                                <div class="w-full bg-slate-200 rounded-full h-2">
+                                    <div class="bg-primary-600 h-2 rounded-full" style="width: ${okr.progress}%"></div>
+                                </div>
+                                <input type="range" min="0" max="100" value="${okr.progress}" onchange="updateOkrProgress(${okr.id}, this.value)" class="w-24 accent-primary-600">
+                            </div>
+                        </div>
+
+                        <!-- Key Results list -->
+                        <div class="bg-white p-4 rounded-lg border border-slate-100 shadow-inner">
+                            <h4 class="text-[11px] font-bold text-slate-400 uppercase tracking-wider mb-2">Các kết quả then chốt (Key Results)</h4>
+                            <div class="divide-y divide-slate-100">
+                                ${krListHtml}
+                            </div>
+                        </div>
+                    </div>
+                `;
+            });
+
+            updateGlobalStats();
+        }
+
+        function updateOkrProgress(id, newVal) {
+            var okr = okrData.find(function(o) { return o.id === id; });
+            if (okr) {
+                okr.progress = parseInt(newVal);
+                okr.status = okr.progress === 100 ? "Hoàn thành" : "Đang thực hiện";
+                okr.statusColor = okr.progress === 100 ? "emerald" : "blue";
+                renderOkrs();
+                showToast(`Đã cập nhật tiến độ OKR lên ${newVal}%`, "success");
+            }
+        }
+
+        function deleteOkr(id) {
+            okrData = okrData.filter(function(o) { return o.id !== id; });
+            renderOkrs();
+            showToast("Đã xóa mục tiêu OKR ra khỏi hệ thống theo dõi.", "warning");
+        }
+
+        function openAddOkrModal() {
+            document.getElementById('add-okr-modal').classList.remove('hidden');
+        }
+
+        // Close Add Okr Modal
+        function closeAddOkrModal() {
+            document.getElementById('add-okr-modal').classList.add('hidden');
+        }
+
+        // Save New OKR
+        function saveNewOkr() {
+            var title = document.getElementById('new-okr-title').value;
+            var plan = document.getElementById('new-okr-plan').value || "Kế hoạch trực tiếp cấp Tỉnh";
+            var kr1 = document.getElementById('new-okr-kr1').value;
+            var kr2 = document.getElementById('new-okr-kr2').value;
+            var progress = parseInt(document.getElementById('new-okr-progress').value) || 0;
+
+            if (!title) {
+                showToast("Vui lòng điền tên mục tiêu lớn!", "error");
+                return;
+            }
+
+            var krs = [];
+            if (kr1) krs.push({ name: kr1, target: "100%", current: progress + "%" });
+            if (kr2) krs.push({ name: kr2, target: "Hoàn thành", current: "Đang triển khai" });
+
+            var newOkr = {
+                id: Date.now(),
+                title: title,
+                plan: plan,
+                progress: progress,
+                status: progress === 100 ? "Hoàn thành" : "Đang thực hiện",
+                statusColor: progress === 100 ? "emerald" : "blue",
+                krs: krs
+            };
+
+            okrData.push(newOkr);
+            renderOkrs();
+            closeAddOkrModal();
+            showToast("Thêm mục tiêu OKR mới thành công!", "success");
+
+            document.getElementById('new-okr-title').value = '';
+            document.getElementById('new-okr-plan').value = '';
+            document.getElementById('new-okr-kr1').value = '';
+            document.getElementById('new-okr-kr2').value = '';
+            document.getElementById('new-okr-progress').value = '0';
+        }
+
+        function updateGlobalStats() {
+            var totalOkrs = okrData.length;
+            var avgProgress = okrData.reduce(function(acc, curr) { return acc + curr.progress; }, 0) / totalOkrs;
+
+            var statTotalOkr = document.getElementById('stat-total-okr'); if (statTotalOkr) statTotalOkr.innerText = totalOkrs;
+            var statAvgProgress = document.getElementById('stat-avg-progress'); if (statAvgProgress) statAvgProgress.innerText = `${avgProgress.toFixed(1)}%`;
+            var statProgressBar = document.getElementById('stat-progress-bar'); if (statProgressBar) statProgressBar.style.width = `${avgProgress}%`;
+        }
+
+        // Legal Documents Content database
+        const legalDocs = {
+            qd1053: {
+                title: "Quyết định số 1053-QĐ/TU",
+                subtitle: "Ban Thường vụ Tỉnh ủy Thanh Hóa quy định đánh giá, xếp loại chất lượng cán bộ gắn với OKR/KPI",
+                content: `
+                    <div class="space-y-4 text-xs md:text-sm text-slate-700 leading-relaxed">
+                        <div class="p-3 bg-rose-50 border-l-4 border-rose-600 rounded">
+                            <strong>Trọng điểm:</strong> Toàn bộ cán bộ, công chức, viên chức trong hệ thống chính trị tỉnh Thanh Hóa phải được đo lường, đánh giá hiệu quả công việc hằng quý và hằng năm bằng Bộ chỉ số OKR/KPI. Bảo đảm tính khách quan, liên thông trực tiếp từ Xã lên Tỉnh không qua trung gian.
+                        </div>
+                        <h4 class="font-bold text-slate-900 border-b pb-1">1. Mục đích & Yêu cầu</h4>
+                        <p>a) Xây dựng hệ thống đánh giá gắn liền với vị trí việc làm và sản phẩm công vụ đầu ra cụ thể trực tiếp với tỉnh.</p>
+                        <p>b) Biểu dưỡng kịp thời các cá nhân hoàn thành xuất sắc nhiệm vụ; là thước đo chính xác phục vụ quy hoạch, bổ nhiệm, đào tạo và luân chuyển cán bộ trực tiếp thuộc diện Ban Thường vụ Tỉnh ủy theo dõi.</p>
+                        
+                        <h4 class="font-bold text-slate-900 border-b pb-1">2. Thang điểm đánh giá chi tiết (100 điểm)</h4>
+                        <ul class="list-disc list-inside space-y-1 pl-2">
+                            <li><strong>Chính trị tư tưởng, đạo đức lối sống, tác phong, kỷ luật (Chung):</strong> Tối đa 30 điểm. Chia đều cho 4 tiêu chuẩn thành phần (mỗi tiêu chuẩn tối đa 7.5 điểm).</li>
+                            <li><strong>Kết quả thực hiện chức trách nhiệm vụ (Chuyên môn):</strong> Tối đa 70 điểm. Chia thành:
+                                <ul class="list-circle list-inside pl-4 mt-1 space-y-1">
+                                    <li>Khối lượng công việc hoàn thành: Tối đa 30 điểm.</li>
+                                    <li>Chất lượng và hiệu quả sản phẩm: Tối đa 25 điểm.</li>
+                                    <li>Tiến độ, mốc thời gian hoàn thành: Tối đa 15 điểm.</li>
+                                </ul>
+                            </li>
+                        </ul>
+                    </div>
+                `
+            },
+            qd695: {
+                title: "Quyết định số 695/QĐ-UBND & Công văn số 115/SNNMT-KHTC",
+                subtitle: "Kế hoạch thực hiện chỉ tiêu nông - lâm nghiệp & bảo vệ môi trường xã Na Mèo 2026",
+                content: `
+                    <div class="space-y-4 text-xs md:text-sm text-slate-700 leading-relaxed">
+                        <div class="p-3 bg-emerald-50 border-l-4 border-emerald-600 rounded">
+                            <strong>Trọng tâm QĐ 695 / CV 115:</strong> UBND xã Na Mèo tổ chức chỉ đạo triển khai trực tiếp các chỉ tiêu sản xuất nông nghiệp, bảo vệ rừng vùng biên giới và thu gom, xử lý vỏ bao bì thuốc bảo vệ vật tư, rác thải nhựa nông nghiệp.
+                        </div>
+                        <h4 class="font-bold text-slate-900 border-b pb-1">1. Chỉ tiêu Nông - Lâm nghiệp & Môi trường bắt buộc hằng năm</h4>
+                        <ul class="list-disc list-inside space-y-1 pl-2">
+                            <li><strong>Trồng trọt & Lâm sinh:</strong> Phục tráng thâm canh Luồng 150 ha tại bản Son, trồng rừng phòng hộ, đạt 100% chỉ tiêu được giao.</li>
+                            <li><strong>Môi trường:</strong> Thu gom và xử lý bao bì hóa chất nông nghiệp tại ruộng; 100% các bản biên giới thành lập tổ tự quản vệ sinh môi trường.</li>
+                        </ul>
+                        
+                        <h4 class="font-bold text-slate-900 border-b pb-1">2. Thời hạn nộp báo cáo định kỳ (Liên thông trực tiếp Sở NN&MT Tỉnh)</h4>
+                        <ul class="list-disc list-inside space-y-1 pl-2">
+                            <li><strong>Báo cáo tháng & quý:</strong> Nộp trước ngày <strong>15 hằng tháng</strong>.</li>
+                            <li><strong>Báo cáo 6 tháng:</strong> Nộp trước ngày <strong>03 tháng 6</strong> hằng năm.</li>
+                            <li><strong>Báo cáo tổng kết năm:</strong> Nộp trước ngày <strong>05 tháng 12</strong> hằng năm.</li>
+                        </ul>
+                        <p class="text-xs text-rose-800 font-bold"><i class="fa-solid fa-triangle-exclamation mr-1"></i>Việc chậm nộp báo cáo hoặc không đạt chỉ tiêu nông nghiệp Tỉnh giao sẽ bị trừ trực tiếp vào điểm tiến độ chuyên môn (Tối đa 15 điểm) hằng quý của cá nhân Chủ tịch UBND xã và cán bộ Địa chính - Nông nghiệp.</p>
+                    </div>
+                `
+            },
+            qd57: {
+                title: "Nghị quyết số 57-NQ/TW & Kế hoạch hành động số 266-KH/TU",
+                subtitle: "Đột phá phát triển khoa học, công nghệ, đổi mới sáng tạo và chuyển đổi số quốc gia",
+                content: `
+                    <div class="space-y-4 text-xs md:text-sm text-slate-700 leading-relaxed">
+                        <div class="p-3 bg-violet-50 border-l-4 border-violet-600 rounded">
+                            <strong>Trọng điểm:</strong> Phát huy vai trò tiên phong của người đứng đầu xã trong việc số hóa dữ liệu và vận hành hệ thống thông tin. Đạt các mục tiêu phủ sóng 4G/5G, ứng dụng AI, và đào tạo kỹ năng số toàn diện.
+                        </div>
+                        <h4 class="font-bold text-slate-900 border-b pb-1">1. Phong trào "Bình dân học vụ số" (KH 47)</h4>
+                        <p>Tuyên truyền nâng cao kỹ năng số cho 100% người dân, đặc biệt là đồng bào dân tộc thiểu số biên giới; phấn đấu 100% công dân được xác nhận phổ cập kỹ năng số trên VNeID.</p>
+                        
+                        <h4 class="font-bold text-slate-900 border-b pb-1">2. An ninh mạng & Quản trị mật mã (Đề án 164 & KH 571)</h4>
+                        <p>Thẩm định hồ sơ đề xuất cấp độ an toàn hệ thống thông tin các cơ quan Đảng xã Na Mèo trước ngày 20/4/2026. Quản lý, bàn giao và bảo dưỡng an toàn tuyệt đối các thiết bị mật mã USB Token (CV 657-CY/VPTU).</p>
+                    </div>
+                `
+            },
+            qd515: {
+                title: "Kế hoạch số 101/KH-UBND & Kế hoạch số 70/KH-UBND (Na Mèo)",
+                subtitle: "Chiến dịch làm giàu, làm sạch cơ sở dữ liệu quốc gia về đất đai",
+                content: `
+                    <div class="space-y-4 text-xs md:text-sm text-slate-700 leading-relaxed">
+                        <div class="p-3 bg-amber-50 border-l-4 border-amber-600 rounded">
+                            <strong>Mục tiêu then chốt:</strong> Đồng bộ dữ liệu đất đai trên phần mềm VNPT iLIS theo tiêu chí "Đúng - Đủ - Sạch - Sống", phục vụ cải cách TTHC dịch vụ công trực tuyến.
+                        </div>
+                        <h4 class="font-bold text-slate-900 border-b pb-1">1. Tiến độ và Chỉ tiêu năm 2026</h4>
+                        <ul class="list-disc list-inside space-y-1 pl-2">
+                            <li>Xã Na Mèo khẩn trương hoàn thành làm sạch thửa đất ở Nhóm 1 và Nhóm 2 trước ngày 27/5/2026.</li>
+                            <li>Đấu giá quyền sử dụng đất các dự án đăng ký trên địa bàn hoàn thành trước ngày 15/12/2026 (CV 8852).</li>
+                        </ul>
+                    </div>
+                `
+            },
+            qd2cap: {
+                title: "Kế hoạch số 49-KH/TU & Công văn số 510-CV/TU",
+                subtitle: "Sơ kết 1 năm thực hiện vận hành bộ máy và chính quyền địa phương 2 cấp",
+                content: `
+                    <div class="space-y-4 text-xs md:text-sm text-slate-700 leading-relaxed">
+                        <div class="p-3 bg-blue-50 border-l-4 border-blue-600 rounded">
+                            <strong>Hạn định Sơ kết:</strong> Ban Thường vụ Tỉnh ủy điều chỉnh thời hạn hoàn thành sơ kết chính quyền 2 cấp trước ngày 26/5/2026 và gửi báo cáo về Tỉnh ủy chậm nhất ngày 27/5/2026.
+                        </div>
+                        <h4 class="font-bold text-slate-900 border-b pb-1">1. Đánh giá hiệu năng bộ máy</h4>
+                        <p>Phân tích hiệu quả liên thông, cải cách TTHC, mức độ hài lòng của người dân; rà soát, tinh giản biên chế cán bộ không chuyên trách theo Nghị định 154/2025/NĐ-CP và tiếp nhận công chức theo Nghị định 170/2025/NĐ-CP.</p>
+                    </div>
+                `
+            },
+            qd03: {
+                title: "Quy định số 03-QĐ/ĐU & Kế hoạch số 32-KH/ĐU",
+                subtitle: "Quy hoạch Ban Chấp hành, Ban Thường vụ và các chức danh lãnh đạo xã Na Mèo",
+                content: `
+                    <div class="space-y-4 text-xs md:text-sm text-slate-700 leading-relaxed">
+                        <div class="p-3 bg-slate-50 border-l-4 border-slate-600 rounded">
+                            <strong>Cán bộ quy hoạch:</strong> Bám sát Quy định 486-QĐ/TU của Tỉnh ủy và Quy định 377-QĐ/TW của Bộ Chính trị về phân cấp quản lý cán bộ.
+                        </div>
+                        <h4 class="font-bold text-slate-900 border-b pb-1">1. Chỉ tiêu và độ tuổi</h4>
+                        <p>Xác định tuổi quy hoạch các chức danh lãnh đạo chính quyền, Mặt trận Tổ quốc và các đoàn thể theo Phụ lục I của Hướng dẫn số 01-HD/BXDĐ ngày 18/3/2026. Hoàn tất rà soát quy hoạch và trình Tỉnh ủy trước ngày 23/3/2026.</p>
+                    </div>
+                `
+            },
+            qd18: {
+                title: "Kế hoạch số 18-KH/ĐU",
+                subtitle: "Công tác bồi dưỡng, tạo nguồn và phát triển đảng viên mới nhiệm kỳ 2025-2030",
+                content: `
+                    <div class="space-y-4 text-xs md:text-sm text-slate-700 leading-relaxed">
+                        <div class="p-3 bg-rose-50 border-l-4 border-rose-600 rounded">
+                            <strong>Trọng điểm KH 18:</strong> Phấn đấu hằng năm kết nạp đảng viên mới đạt tỷ lệ từ 3% đến 4% trên tổng số đảng viên của Đảng bộ xã Na Mèo.
+                        </div>
+                        <h4 class="font-bold text-slate-900 border-b pb-1">Nhiệm vụ then chốt hằng Quý</h4>
+                        <p>1. Các chi bộ trực thuộc chủ động phát hiện quần chúng ưu tú, lập danh sách đề nghị bồi dưỡng đối tượng đảng.</p>
+                        <p>2. Ban Xây dựng Đảng phối hợp rà soát chặt chẽ quy trình, thủ tục thẩm tra hồ sơ kết nạp Đảng, đảm bảo tiêu chuẩn và đúng quy định.</p>
+                        <p>3. Phấn đấu xây dựng Chi bộ 4 tốt kết hợp phát triển Đảng gắn liền với nâng cao năng lực hệ thống chính trị vùng biên giới.</p>
+                    </div>
+                `
+            }
+        };
+
+        function showLegalDoc(docId) {
+            const doc = legalDocs[docId];
+            if (!doc) return;
+
+            document.querySelectorAll('.doc-link-btn').forEach(btn => {
+                btn.classList.remove('bg-primary-50', 'text-primary-700', 'border-primary-100');
+                btn.classList.add('text-slate-600');
+            });
+
+            const activeBtn = document.getElementById(`btn-doc-${docId}`);
+            if (activeBtn) {
+                activeBtn.classList.remove('text-slate-600');
+                activeBtn.classList.add('bg-primary-50', 'text-primary-700', 'border-primary-100');
+            }
+
+            const container = document.getElementById('legal-content-container');
+            if (container) {
+                container.innerHTML = `
+                    <div class="space-y-4 animate-fade-in">
+                        <div>
+                            <span class="text-[10px] bg-primary-100 text-primary-800 font-bold px-2 py-0.5 rounded uppercase">Cơ sở pháp lý chính quyền 2 cấp</span>
+                            <h2 class="text-lg font-black text-slate-900 mt-2">${doc.title}</h2>
+                            <p class="text-xs text-slate-500 font-medium">${doc.subtitle}</p>
+                        </div>
+                        <hr class="border-slate-100">
+                        <div>
+                            ${doc.content}
+                        </div>
+                    </div>
+                `;
+            }
+        }
+
+        // Print & Export Report Mocking
+        function printReport() {
+            var name = document.getElementById('eval-name').value;
+            var title = document.getElementById('eval-title').value;
+            var unit = document.getElementById('eval-unit').value;
+            var quarter = document.getElementById('eval-quarter').value;
+            var total = document.getElementById('res-total-score').innerText;
+            var classification = document.getElementById('res-classification').innerText;
+            var explain = document.getElementById('res-explanation').innerText;
+
+            const printWindow = window.open('', '_blank');
+            printWindow.document.write(`
+                <html>
+                <head>
+                    <title>Bản kiểm điểm OKR/KPI - Xã Na Mèo</title>
+                    <style>
+                        body { font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; padding: 40px; color: #333; line-height: 1.6; }
+                        .header { text-align: center; margin-bottom: 30px; }
+                        .header h1 { margin: 0; font-size: 18px; text-transform: uppercase; }
+                        .header h2 { margin: 5px 0 0 0; font-size: 16px; font-weight: bold; }
+                        .title { text-align: center; font-size: 20px; font-weight: bold; text-transform: uppercase; margin: 40px 0; }
+                        .meta-table { width: 100%; border-collapse: collapse; margin-bottom: 30px; }
+                        .meta-table td { padding: 8px 0; font-size: 14px; }
+                        .score-card { background: #f8fafc; border: 1px solid #e2e8f0; padding: 20px; border-radius: 8px; margin-bottom: 30px; }
+                        .score-card h3 { margin-top: 0; font-size: 16px; border-bottom: 2px solid #e11d48; padding-bottom: 8px; }
+                        .footer { margin-top: 60px; display: flex; justify-content: space-between; }
+                        .signature-box { text-align: center; width: 45%; font-size: 14px; }
+                        @media print {
+                            body { padding: 0; }
+                            button { display: none; }
+                        }
+                    </style>
+                </head>
+                <body>
+                    <div class="header">
+                        <h1>ĐẢNG CỘNG SẢN VIỆT NAM</h1>
+                        <h2>ĐẢNG ỦY XÃ NA MÈO - TỈNH THANH HÓA</h2>
+                        <p style="margin: 5px 0; font-size: 12px;">***</p>
+                    </div>
+
+                    <div class="title">BẢN TỰ ĐÁNH GIÁ, XẾP LOẠI CHẤT LƯỢNG CÁN BỘ<br><span style="font-size: 15px;">Kỳ đánh giá: ${quarter}</span></div>
+
+                    <table class="meta-table">
+                        <tr>
+                            <td style="width: 50%;"><strong>Họ và tên cán bộ:</strong> ${name}</td>
+                            <td><strong>Chức danh / Vị trí việc làm:</strong> ${title}</td>
+                        </tr>
+                        <tr>
+                            <td><strong>Đơn vị công tác:</strong> ${unit}</td>
+                            <td><strong>Hệ thống đánh giá:</strong> OKR/KPI theo QĐ 1053-QĐ/TU (Liên thông cấp Tỉnh)</td>
+                        </tr>
+                    </table>
+
+                    <div class="score-card">
+                        <h3>KẾT QUẢ ĐO LƯỜNG HIỆU QUẢ CÔNG VIỆC DIRECT</h3>
+                        <p style="font-size: 15px;"><strong>Tổng điểm tự đánh giá:</strong> <span style="font-size: 24px; color: #be123c; font-weight: bold;">${total}</span> / 100 điểm</p>
+                        <p style="font-size: 15px;"><strong>Xếp loại chất lượng đề xuất:</strong> <span style="font-weight: bold; color: #0d9488;">${classification}</span></p>
+                        <p style="font-size: 13px; color: #64748b; font-style: italic; margin-top: 10px;"><strong>Nhận xét điều kiện kèm theo:</strong> ${explain}</p>
+                    </div>
+
+                    <div style="font-size: 14px; margin-top: 40px;">
+                        <p><strong>Cam kết:</strong> Tôi xin cam đoan các số liệu, kết quả tự chấm điểm trên là chính xác, trung thực, phản ánh đúng kết quả thực thi công vụ thực tế của bản thân trong kỳ đánh giá trực tiếp cấp tỉnh Thanh Hóa.</p>
+                    </div>
+
+                    <div class="footer">
+                        <div class="signature-box">
+                            <p><strong>Ý KIẾN CỦA BAN THƯỜNG VỤ ĐẢNG ỦY XÃ</strong></p>
+                            <br><br><br><br>
+                            <p style="font-style: italic; color: #94a3b8;">(Ký, ghi rõ họ tên và đóng dấu)</p>
+                        </div>
+                        <div class="signature-box">
+                            <p>Na Mèo, ngày.... tháng.... năm 2026</p>
+                            <p><strong>NGƯỜI TỰ ĐÁNH GIÁ</strong></p>
+                            <br><br><br><br>
+                            <p><strong>${name}</strong></p>
+                        </div>
+                    </div>
+                </body>
+                </html>
+            `);
+            printWindow.document.close();
+            printWindow.print();
+            showToast("Bản in đã được tạo thành công!", "success");
+        }
+
+        // On System Startup
+        window.onload = function() {
+            populateStaffOptions();
+            renderStaffTable();
+            calculateScores(); // Calculate initial score values safely
+            showLegalDoc('qd1053'); // Load Default legal doc on start
+            setTimeout(initChart, 200);
+            renderOkrs(); // Load initial OKR progress into dynamic tracker
+        };
+
+    </script>
+</body>
+</html>
