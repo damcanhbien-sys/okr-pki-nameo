@@ -74,7 +74,7 @@
                 </div>
                 <div class="flex flex-col items-end bg-black/20 px-4 py-2 rounded-lg border border-white/10">
                     <span class="text-xs text-yellow-300 font-bold"><i class="fa-regular fa-calendar-days mr-1.5"></i>Năm công tác: 2026</span>
-                    <span id="live-time" class="text-sm font-semibold text-white/95 mt-0.5">Thứ hai, 07 tháng 6, 2026 - 11:00 AM</span>
+                    <span id="live-time" class="text-sm font-semibold text-white/95 mt-0.5">Chủ nhật, 07 tháng 6, 2026 - 11:00 AM</span>
                     <span class="text-[10px] bg-green-600 px-2 py-0.5 rounded-full text-white mt-1 animate-pulse">
                         <i class="fa-solid fa-circle-check mr-1"></i>Chính quyền 2 cấp thông suốt
                     </span>
@@ -483,7 +483,7 @@
                                 </div>
                                 <div class="flex justify-between items-start text-xs border-b border-slate-50 pb-1.5">
                                     <span class="text-slate-700 font-medium">2. Rà soát, đề xuất đo đạc lại bản đồ địa chính dồn điền đổi thửa, cấp giấy chứng nhận</span>
-                                    <span class="font-bold text-amber-600 shrink-0">Before 30/6/2026</span>
+                                    <span class="font-bold text-amber-600 shrink-0">Trước 30/6/2026</span>
                                 </div>
                                 <div class="flex justify-between items-start text-xs border-b border-slate-50 pb-1.5">
                                     <span class="text-slate-700 font-medium">3. Xây dựng Bảng giá đất và Hệ số điều chỉnh giá đất trình Sở NN&MT thẩm định (CV 4222)</span>
@@ -1116,6 +1116,18 @@
             }
         ];
 
+        // --- Lưu trữ cục bộ (bổ sung rà soát 30/11/2026): khôi phục OKR đã thêm/sửa/xóa sau khi tải lại trang ---
+        try {
+            var savedOkrData = localStorage.getItem('nameoOkrDataV1');
+            if (savedOkrData) {
+                var parsedOkrData = JSON.parse(savedOkrData);
+                if (Array.isArray(parsedOkrData) && parsedOkrData.length) okrData = parsedOkrData;
+            }
+        } catch (e) { /* Bỏ qua nếu trình duyệt không cho dùng localStorage */ }
+        function saveOkrData() {
+            try { localStorage.setItem('nameoOkrDataV1', JSON.stringify(okrData)); } catch (e) { }
+        }
+
         var progressChartInstance = null;
         var pendingGeneratedOkr = null;
 
@@ -1601,6 +1613,7 @@
                 okr.progress = parseInt(newVal);
                 okr.status = okr.progress === 100 ? "Hoàn thành" : "Đang thực hiện";
                 okr.statusColor = okr.progress === 100 ? "emerald" : "blue";
+                saveOkrData();
                 renderOkrs();
                 showToast(`Đã cập nhật tiến độ OKR lên ${newVal}%`, "success");
             }
@@ -1608,6 +1621,7 @@
 
         function deleteOkr(id) {
             okrData = okrData.filter(function(o) { return o.id !== id; });
+            saveOkrData();
             renderOkrs();
             showToast("Đã xóa mục tiêu OKR ra khỏi hệ thống theo dõi.", "warning");
         }
@@ -1640,6 +1654,7 @@
             if (kr1) krs.push({ name: kr1, target: "100%", current: progress + "%" });
             if (kr2) krs.push({ name: kr2, target: "Hoàn thành", current: "Đang triển khai" });
 
+            okrData.forEach(function(o) { if (o.id >= okrIncrementalId) okrIncrementalId = o.id; });
             okrIncrementalId++;
             var newOkr = {
                 id: okrIncrementalId,
@@ -1653,6 +1668,7 @@
             };
 
             okrData.push(newOkr);
+            saveOkrData();
             
             // Re-populate options as new assignee might be added
             populateStaffOptions();
